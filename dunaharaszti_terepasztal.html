@@ -1630,6 +1630,11 @@ function overrunConflict(def) {
   }
   return null;
 }
+function secLabel(id) {
+  if (SEC_NAMES[id]) return SEC_NAMES[id];
+  const sw = Object.keys(SW).filter(k => SW[k].sec === id);
+  return sw.length ? `${sw.join(', ')}. sz. váltó körzete` : 'összekötő vágányszakasz';
+}
 function routeProblem(def) {
   const bzp = balesetRoute(def);
   if (bzp) return bzp;
@@ -1648,8 +1653,8 @@ function routeProblem(def) {
   }
   for (let i = 0; i < def.secs.length; i++) {
     const s = SEC[def.secs[i]];
-    if (s.lock) return `${def.name}: a(z) ${SEC_NAMES[s.id]} más vágányútban lezárva (${s.lock}).`;
-    if (s.occ) return `${def.name}: a(z) ${SEC_NAMES[s.id]} foglalt.` + (SIGS[def.start].kind === 'entry' && i ? ' Foglalt vágányra csak hívójelzéssel lehet bejáratni.' : '');
+    if (s.lock) return `${def.name}: a(z) ${secLabel(s.id)} más vágányútban lezárva (${s.lock}).`;
+    if (s.occ) return `${def.name}: a(z) ${secLabel(s.id)} foglalt.` + (SIGS[def.start].kind === 'entry' && i ? ' Foglalt vágányra csak hívójelzéssel lehet bejáratni.' : '');
   }
   if (def.line) {
     const L = LINES[def.line];
@@ -4969,7 +4974,7 @@ function showTip(e, el) {
   } else if (el.type === 'section') {
     const s = SEC[el.id];
     const who = trains.filter(t => t.state === 'run' && t.secs && t.secs.has(el.id)).map(t => t.no).join(', ');
-    html = `<b>${SEC_NAMES[el.id]}</b><br>${s.occ ? 'Foglalt: ' + who : 'Szabad'}${s.lock ? '<br>Lezárva: ' + s.lock : ''}`;
+    html = `<b>${secLabel(el.id)}</b><br>${s.occ ? 'Foglalt: ' + who : 'Szabad'}${s.lock ? '<br>Lezárva: ' + s.lock : ''}`;
   } else if (el.type === 'pre') html = `<b>${el.id} előjelző</b> (${PRE[el.id].main} bejárati jelző előtt)<br>Kattintás: közelkép`;
   else if (el.type === 'station') html = '<b>Dunaharaszti</b><br>Kattintás: állomási kezelőpult';
   else if (el.type === 'end') html = `<b>${el.id === 'WEND' ? 'Soroksár' : 'Taksony'}</b> – kattintás a szolgálati telefonhoz`;
