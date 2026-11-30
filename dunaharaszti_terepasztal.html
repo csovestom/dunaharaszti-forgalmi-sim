@@ -834,6 +834,12 @@ html.fekvo #phonePanel{max-height:calc(100dvh - var(--phone-top,72px) - 8px);ove
 html.fekvo.fk-ph #main{margin-right:calc(min(355px,100% - 24px) + 16px)}
 @media(pointer:coarse){input,select,textarea{font-size:max(16px,1em)}}
 </style>
+<style id="lampaCss">
+#sigWrap{top:56px;height:calc(100% - 58px);min-height:0;max-height:none;resize:none}
+@media(max-width:720px){#sigWrap{top:48px;height:calc(100% - 50px)}}
+body.paged #sigWrap{top:48px;height:min(170px,calc(100% - 50px))}
+body.paged #sigWrap{top:46px}
+</style>
 </head>
 <body data-page="">
 <header id="top">
@@ -936,7 +942,7 @@ html.fekvo.fk-ph #main{margin-right:calc(min(355px,100% - 24px) + 16px)}
       <p class="sr-rule">A bejárati jelző a zárt végállás visszajelzése után válthat szabadra.</p>
       <p class="sr-source">MÁV 18250/2020/MAV, 1.2. pont · Ádándi példa</p>
     </section>
-    <div id="sigWrap"><canvas id="sigView" width="420" height="760" role="button" tabindex="0" aria-label="Jelző közelkép. Kattintásra bezárható." title="Bezárás (a jobb alsó saroknál átméretezhető)"></canvas></div>
+    <div id="sigWrap"><canvas id="sigView" width="420" height="760" role="button" tabindex="0" aria-label="Jelző közelkép. Kattintásra bezárható." title="Bezárás"></canvas></div>
     <div id="log"></div>
   </div>
   <div class="split split-h" id="splitDesk" role="separator" aria-orientation="horizontal" aria-label="Terepasztal és pult közti elválasztó – húzd, dupla kattintás: alaphelyzet" tabindex="0" title="Húzd a méretezéshez · dupla kattintás: alaphelyzet"></div>
@@ -6065,7 +6071,7 @@ const LESSONS = [
     { do: 'A vonat elhagyja az állomást. Kihaladás után az indulási időközlést a játék automatikusan leadja Taksonynak.', why: 'Nem kell külön telefonálnod. A beszélgetés a telefon naplójában a Taksony fülön visszanézhető.', wait: true, rate: 4, done: () => !tT() || phoneLines.E.sent.has(`report-${tT().no}`) },
   ] },
   { title: 'Terepasztal, megállóhely, hang', sub: 'Közelképek, Dunaharaszti-alsó, hangok', steps: [
-    { do: 'Kattints a térképen egy jelzőre, például az <b>A</b> bejárati jelzőre.', why: 'Megnyílik a jelző közelképe: mutatja a fényeket és a jelzés jelentését. A jobb alsó sarkánál átméretezhető, kattintásra bezárul.', enter: () => { closeSigView(); fit('station'); }, done: () => sigViewId != null },
+    { do: 'Kattints a térképen egy jelzőre, például az <b>A</b> bejárati jelzőre.', why: 'Megnyílik a jelző közelképe: mutatja a fényeket és a jelzés jelentését. Kattintásra bezárul.', enter: () => { closeSigView(); fit('station'); }, done: () => sigViewId != null },
     { do: 'Kattints a térképen egy váltóra, például a <b>2</b>-es váltóra.', why: 'A váltó közelképe a váltójelzőt mutatja, egy kis vázlattal a beállított ágról, és azt, hogy szabad, lezárt vagy foglalt. Mellette nyílik az adatlap az állítógombbal.', enter: () => { closeSigView(); selStart = null; }, done: () => swViewId != null },
     { do: 'Ez Dunaharaszti-alsó megállóhely, Taksony felé a nyílt vonalon.', why: 'A személyvonatok itt is megállnak, utascserével, a biztosítóberendezéstől függetlenül: nincs jelző, engedély vagy menesztés. A menetrend ezzel számol.', enter: tutorShowHalt },
     { do: 'A pult foglaltságjelzése a teljes szigetelt szakaszt mutatja, a beállított váltóállás szerint.', why: 'Ha a vonat a vágány egyik végén áll, az egész vágány piros, nem csak az a darab, amelyen a vonat van. Így egy pillantással látod, melyik szakasz foglalt.', enter: () => { camHoldUntil = 0; fit('station'); } },
