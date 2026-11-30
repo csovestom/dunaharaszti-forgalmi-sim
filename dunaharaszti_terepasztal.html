@@ -4347,16 +4347,6 @@ const signalExamples = [...document.querySelectorAll('.signal-example canvas')].
 let sigViewId = null, lastSignalDrawing = '', lastExamplesPhase = null;
 let swViewId = null;
 let sigSeenAt = 0;
-function sigViewRelevant() {
-  if ($('#sigWrap').matches(':hover')) return true;
-  if (sigViewId) {
-    if (activeFrom[sigViewId] && !activeFrom[sigViewId].train) return true;
-    if (SIGS[sigViewId].hivoUntil > now) return true;
-    return trains.some(t => t.state === 'run' && t.nextSig === sigViewId && t.nextSigDist < 900);
-  }
-  if (swViewId) return SW[swViewId].moving;
-  return false;
-}
 function sigAutoHide() {
   const sw = $('#sigWrap');
   if (!sw.classList.contains('open')) { sigSeenAt = performance.now(); return; }
@@ -5283,7 +5273,7 @@ function statusOf(tr) {
     if (tr.by && tr.by.t === 'block') return ['stop', 'ÁLL – váltó/saru!'];
     return ['stop', 'ÁLL'];
   }
-  return ['run', `${Math.round(tr.v * 3.6)} km/h · ${tr.secs ? [...tr.secs].map(s => SEC_NAMES[s]).pop() : ''}`];
+  { const where = tr.secs ? [...tr.secs].map(s => SEC_NAMES[s]).filter(Boolean).pop() : ''; return ['run', `${Math.round(tr.v * 3.6)} km/h` + (where ? ' · ' + where : '')]; }
 }
 function timetableTrain(tr) {
   const formation = PASSENGER_FORMATIONS[tr.formation];
