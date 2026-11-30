@@ -8006,4 +8006,83 @@ window.bzMenu = { open: openMenu, close: closeMenu, start: startCourse, autoplay
   fit();
 })();
 </script>
+<script id="pultSkipJs">
+(function () {
+  if (typeof drawPult !== 'function' || drawPult.__skip) return;
+  const real = drawPult;
+  const scratch = document.createElement('canvas').getContext('2d');
+  const ids = new WeakMap(), grads = new WeakMap();
+  let nid = 0, log = null;
+  const idOf = o => { let v = ids.get(o); if (v == null) { v = 'o' + (++nid); ids.set(o, v); } return v; };
+  const ser = v => {
+    if (v == null || typeof v !== 'object') return String(v);
+    if (Array.isArray(v)) return '[' + v.map(ser).join(',') + ']';
+    const g = grads.get(v); if (g) return g.join(',');
+    if (typeof DOMMatrix !== 'undefined' && v instanceof DOMMatrix) return [v.a, v.b, v.c, v.d, v.e, v.f].join(',');
+    return idOf(v);
+  };
+  const STATE = new Set(['save', 'restore', 'translate', 'scale', 'rotate', 'setTransform', 'resetTransform', 'transform']);
+  const MIRROR = new Set(['font', 'textAlign', 'textBaseline', 'direction', 'letterSpacing', 'wordSpacing', 'fontKerning', 'fontStretch', 'fontVariantCaps', 'textRendering']);
+  const props = {};
+  let realCtx = null;
+  const fns = {};
+  const handler = {
+    get(_, k) {
+      if (k === 'canvas') return realCtx.canvas;
+      if (k in props) return props[k];
+      if (fns[k]) return fns[k];
+      const v = scratch[k];
+      if (typeof v !== 'function') return v;
+      let f;
+      if (k === 'createLinearGradient' || k === 'createRadialGradient' || k === 'createConicGradient') {
+        f = (...a) => {
+          const g = scratch[k](...a), d = [k[6], ...a];
+          grads.set(g, d);
+          g.addColorStop = (o, c) => { d.push(o, c); CanvasGradient.prototype.addColorStop.call(g, o, c); };
+          return g;
+        };
+      } else if (k === 'createPattern') f = (...a) => scratch.createPattern(...a);
+      else if (k === 'measureText' || k === 'getTransform' || k === 'isPointInPath' || k === 'isPointInStroke' || k === 'getLineDash') f = (...a) => scratch[k](...a);
+      else if (STATE.has(k)) f = (...a) => { log.push(k, ...a); return scratch[k](...a); };
+      else if (k === 'setLineDash') f = a => { log.push(k, a); scratch.setLineDash(a); };
+      else f = (...a) => { log.push(k, ...a); };
+      fns[k] = f;
+      return f;
+    },
+    set(_, k, v) {
+      props[k] = v; log.push('=' + k, v);
+      if (MIRROR.has(k) || k === 'lineWidth') try { scratch[k] = v; } catch (e) {}
+      return true;
+    },
+  };
+  const rec = new Proxy({}, handler);
+  const memo = new WeakMap();
+  const hook = cv => {
+    if (cv.__pgen != null) return;
+    cv.__pgen = 0;
+    for (const p of ['width', 'height']) {
+      const d = Object.getOwnPropertyDescriptor(HTMLCanvasElement.prototype, p);
+      Object.defineProperty(cv, p, { configurable: true, get() { return d.get.call(this); }, set(v) { this.__pgen++; d.set.call(this, v); } });
+    }
+  };
+  const wrapped = function (c, cm) {
+    const cv = c.canvas; hook(cv);
+    realCtx = c; log = [];
+    for (const k in props) delete props[k];
+    scratch.reset ? scratch.reset() : (scratch.setTransform(1, 0, 0, 1, 0, 0), scratch.setLineDash([]));
+    scratch.setTransform(c.getTransform());
+    const glow = pultGlow;
+    let key;
+    try { real(rec, cm); key = [cv.__pgen, cv.width, cv.height, cm.x, cm.y, cm.z, cm.w, cm.h, log.length, log.map(ser).join(';')].join('|'); }
+    catch (e) { key = null; }
+    log = null; pultGlow = glow;
+    const last = memo.get(c), t = performance.now();
+    if (key !== null && last && last.key === key && t - last.t < 1000) return;
+    memo.set(c, { key, t });
+    real(c, cm);
+  };
+  wrapped.__skip = true; wrapped.__real = real; wrapped.__memo = memo;
+  drawPult = wrapped;
+})();
+</script>
 </body></html>
