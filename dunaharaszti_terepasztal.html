@@ -853,6 +853,19 @@ img,canvas,svg{-webkit-user-drag:none}
 @media(min-width:721px){body:not(.paged) #sigWrap{height:min(calc(100% - 58px),max(240px,calc((100% - 58px) * .8)),460px)}}
 html:not(.fekvo) body:not(.paged) #phonePanel{max-height:none;overflow:visible;transform-origin:100% 0;transform:scale(var(--ph-k,1))}
 </style>
+<style id="balesetCss">
+#bzBox{position:fixed;inset:0;z-index:9000;display:flex;align-items:center;justify-content:center;background:#0d0a0699;padding:16px}
+#bzBox[hidden]{display:none}
+#bzBox .bz-card{max-width:520px;width:100%;background:#efe6cc;color:#16130e;border:2px solid #16130e;box-shadow:0 10px 40px #000a;font:14px/1.45 Georgia,serif}
+#bzBox .bz-head{background:#a3160f;color:#fff4d8;font:700 15px "Courier New",monospace;letter-spacing:.06em;text-transform:uppercase;padding:8px 12px;display:flex;justify-content:space-between;gap:10px}
+#bzBox .bz-head span{opacity:.8;font-weight:400}
+#bzBox .bz-body{padding:10px 14px 4px;max-height:60vh;overflow:auto}
+#bzBox .bz-body p{margin:0 0 8px}
+#bzBox .bz-rule{font-style:italic;border-left:3px solid #a3160f;padding-left:8px}
+#bzBox .bz-pts{font:700 16px "Courier New",monospace;color:#a3160f}
+#bzBox .bz-foot{padding:6px 14px 12px;text-align:right}
+#bzBox .bz-ok{font:700 13px "Courier New",monospace;background:#16130e;color:#efe6cc;border:0;padding:7px 12px;cursor:pointer}
+</style>
 </head>
 <body data-page="">
 <header id="top">
@@ -1360,9 +1373,241 @@ function computeAspects() {
 const DIV40 = new Set(['KETSARGA', 'ZOLD_S', 'VSARGA_S']);
 const ASP_NAME = { VOROS: 'Megállj! (vörös)', ZOLD: 'Szabad (zöld)', SARGA: 'Szabad, a következő jelzőn Megállj! (sárga)', KETSARGA: '40 km/h, a következő jelzőn Megállj! (két sárga)',
   VSARGA: 'Szabad, a következő jelzőn 40 km/h (villogó sárga)', ZOLD_S: '40 km/h, a következő jelző szabad (zöld + alsó sárga)', VSARGA_S: '40 km/h, a következő jelzőn 40 km/h (villogó sárga + alsó sárga)', HIVO: 'Hívójelzés, 15 km/h (villogó fehér)' };
+var BZ_TIP = 4, BZ_BLADE = 28, BZ_RESCUE = 45 * 60, BZ_AV_REPAIR = 75 * 60, BZ_VF_REPAIR = 40 * 60, BZ_VF_HOLD = 8 * 60;
+var bzPrevSpeed = 1, bzPP = false;
+function bzScored() { return !autoMode && !tutor.on; }
+function bzNodePt(w) {
+  const E = EDGE[w.trunk];
+  return pointAt(E, E.a === w.node ? 0 : E.len);
+}
+function bzOnSwitch(t, w) {
+  return (t.state === 'run' || t.parked) && t.cover && t.cover.some(({ e, lo, hi }) => {
+    if (e !== w.trunk && e !== w.N && e !== w.R) return false;
+    const E = EDGE[e], z = e === w.trunk ? BZ_TIP : BZ_BLADE;
+    return E.a === w.node ? lo < z : hi > E.len - z;
+  });
+}
+function bzNodeDist(t, w) {
+  let acc = 0;
+  for (const c of t.cover || []) {
+    const E = EDGE[c.e];
+    if (E.a === w.node || E.b === w.node) {
+      const x = E.a === w.node ? 0 : E.len;
+      if (x >= c.lo - 0.5 && x <= c.hi + 0.5) return acc + (t.dir > 0 ? c.hi - x : x - c.lo);
+    }
+    acc += c.hi - c.lo;
+  }
+  return 0;
+}
+function bzName(t) { return `${t.no} sz. vonat`; }
+function bzFault(w, kind, dur) {
+  w.fault = { kind, at: now, until: now + dur };
+  w.jam = null;
+  w.target = w.pos; w.moving = true; w.until = 1e12;
+}
+function bzSwText(w) {
+  const f = w.fault;
+  if (!f) return '';
+  return `A(z) ${w.id}. váltó ${f.kind === 'VF' ? 'felvágva' : 'aláváltásban megsérült'}, a végállás-ellenőrzés megszűnt. Javításig (kb. ${fmt(f.until, false)}) nem állítható, rajta vágányút nem állítható.`;
+}
+function bzPenalty(pts, text) {
+  if (bzScored()) { COUNT.bzPts = (COUNT.bzPts || 0) + pts; addScore(-pts, text); }
+}
+function bzDerail(t, w, how) {
+  if (t.derailed) return;
+  const kmh = Math.round((t.v || 0) * 3.6);
+  t.derailed = { sw: w.id, at: now, clearAt: now + BZ_RESCUE, d: bzNodeDist(t, w), kmh, how, side: Math.random() < 0.5 ? 1 : -1 };
+  t.v = 0; t.dwell = null; t.stopPending = false; t.hold = null;
+  bzFault(w, 'AV', BZ_AV_REPAIR);
+  COUNT.AV = (COUNT.AV || 0) + 1;
+  const why = how === 'jam' ? `elindult a félállásban megakadt ${w.id}. váltón`
+    : how === 'tip' ? `${kmh} km/h sebességgel ráfutott az állítás alatt lévő ${w.id}. váltóra`
+    : how === 'dmg' ? `ráfutott a sérült, végállás nélküli ${w.id}. váltóra`
+    : `${kmh} km/h sebességgel haladt, amikor a(z) ${w.id}. váltót alatta átállítottad`;
+  msg(`BALESET – aláváltás: a(z) ${bzName(t)} ${why}, és kisiklott. A műszaki mentés kb. ${fmt(t.derailed.clearAt, false)}-ig tart.`, 'err');
+  bzPenalty(100, `Aláváltás, ${t.no} sz. vonat kisiklott (${w.id}. váltó)`);
+  bzBox('BALESET – aláváltás', `<p>A(z) <b>${bzName(t)}</b> ${why}. A forgóvázak a két irányba szétváltak, a jármű <b>kisiklott</b>.</p>
+    <p>Teendők: Megállj! minden érintett jelzőn, a mentés és a pályamester értesítése. A kisiklott szerelvény a mentésig (kb. ${fmt(t.derailed.clearAt, false)}) foglalja a vágányt. A(z) ${w.id}. váltó a javításig (kb. ${fmt(w.fault.until, false)}) nem használható.</p>
+    <p class="bz-rule">${how === 'tip' ? 'Ha a kezelés váltóállítást eredményezhet, figyelni kell arra, hogy jármű a váltó felé ne közeledjen: ha az állítás a kerekek odaérkezéséig nem fejeződik be, aláváltás következik be, és a jármű az állításban lévő váltón kisiklik.'
+      : how === 'dmg' ? 'Végállás-ellenőrzés nélküli (villogó szárcsíkú) váltón jármű nem közlekedhet.'
+      : 'Nem szabad váltót állítani, ha azon jármű halad vagy tartózkodik, illetve a váltó felé jármű közeledik. A szigetelés kikapcsolásával a berendezés foglaltságvizsgálatát iktattad ki: a váltó szabad voltáról személyesen kellett volna meggyőződni.'}</p>
+    ${bzScored() ? '<p class="bz-pts">−100 pont</p>' : ''}`);
+  bzSound(true);
+}
+function bzCut(t, w, E) {
+  w.pos = E.id === w.N ? 'N' : 'R'; w.target = w.pos;
+  const nx = nextEdge(E, t.dir);
+  bzFault(w, 'VF', BZ_VF_REPAIR);
+  w.fault.train = t.no;
+  t.hold = { until: now + BZ_VF_HOLD, sw: w.id };
+  COUNT.VF = (COUNT.VF || 0) + 1;
+  msg(`VÁLTÓFELVÁGÁS: a(z) ${bzName(t)} a gyök felől felvágta a helytelenül álló ${w.id}. váltót. A vonat Megállj!-t kapott, a váltó a javításig nem használható.`, 'err');
+  bzPenalty(40, `Váltófelvágás, ${w.id}. váltó (${t.no} sz. vonat)`);
+  bzBox('Váltófelvágás', `<p>A(z) <b>${bzName(t)}</b> a gyök felől haladva a helytelenül álló <b>${w.id}. váltót</b> felvágta: a kerekek átállították a csúcssíneket, a váltó megsérült.</p>
+    <p>A váltó elvesztette a végállás-ellenőrzést (a pulton villog), ezért nem állítható, és vágányút sem állítható rajta keresztül a helyreállításig (kb. ${fmt(w.fault.until, false)}). A vonatot azonnal meg kellett állítani, a vizsgálat után (kb. ${fmt(t.hold.until, false)}) haladhat tovább. Hátrafelé a felvágott váltón mozogni tilos.</p>
+    <p class="bz-rule">A vonat által érintett váltókat, a gyök felől járt váltókat is, helyes állásba kell állítani.</p>
+    ${bzScored() ? '<p class="bz-pts">−40 pont</p>' : ''}`);
+  bzSound(false);
+  return nx;
+}
+function balesetThrow(w) {
+  if (w.target === w.pos) {
+    if (w.jam) { w.jam = null; msg(`A(z) ${w.id}. váltó visszaáll eredeti állásába, a félállás megszűnik.`, 'ok'); }
+    return;
+  }
+  const ts = trains.filter(t => bzOnSwitch(t, w));
+  if (!ts.length) return;
+  const mv = ts.filter(t => !t.parked && (t.v || 0) > 0.3);
+  if (mv.length) { for (const t of mv) bzDerail(t, w, 'under'); return; }
+  w.until = 1e12; w.jam = { at: now, trains: ts.map(t => t.no) };
+  msg(`VESZÉLY: a(z) ${w.id}. váltót a rajta álló ${ts.map(t => t.no).join(', ')} sz. jármű alatt állítottad! A csúcssín félállásban megakadt. Ha a jármű így elindul, kisiklik – állítsd vissza a váltót!`, 'err');
+  bzPenalty(20, `Foglalt váltó állítása (${w.id}. váltó)`);
+}
+function balesetNext(t, E) {
+  const nx = nextEdge(E, t.dir);
+  if (nx.edge || nx.boundary || t.derailed) return nx;
+  const w = SWAT[nx.node];
+  if (!w) return nx;
+  if (w.moving) {
+    if ((t.v || 0) > 0.3) bzDerail(t, w, w.fault ? 'dmg' : w.jam ? 'jam' : 'tip');
+    return nx;
+  }
+  if (E.id !== w.trunk && (w.pos === 'N' ? w.N : w.R) !== E.id) return bzCut(t, w, E);
+  return nx;
+}
+function balesetLook(E, dir) {
+  const nx = nextEdge(E, dir);
+  if (nx.edge || nx.boundary) return nx;
+  const w = SWAT[nx.node];
+  if (w && !w.moving && E.id !== w.trunk && (E.id === w.N || E.id === w.R)) return { edge: EDGE[w.trunk], node: nx.node };
+  return nx;
+}
+function balesetRoute(def) {
+  for (const id of Object.keys(def.sw || {})) {
+    const w = SW[id];
+    if (w && w.fault) return `${def.name}: ${bzSwText(w)}`;
+    if (w && w.jam) return `${def.name}: a(z) ${id}. váltó félállásban megakadt (jármű áll rajta).`;
+  }
+  return null;
+}
+function balesetStatus(t) {
+  if (t.derailed && t.state === 'run') return ['wait', `KISIKLOTT · mentés ${fmt(t.derailed.clearAt, false)}-ig`];
+  if (t.derailed) return ['wait', 'kisiklott · kivonva a forgalomból'];
+  if (t.hold && t.state === 'run' && now < t.hold.until) return ['wait', `váltófelvágás · vizsgálat ${fmt(t.hold.until, false)}-ig`];
+  return null;
+}
+function balesetTick() {
+  for (const id in SW) {
+    const w = SW[id];
+    if (w.jam) {
+      const on = trains.filter(t => bzOnSwitch(t, w));
+      if (!on.length) { w.jam = null; w.until = now + 1.5; continue; }
+      for (const t of on) if (!t.parked && t.state === 'run' && (t.v || 0) > 0.3 && !t.derailed) bzDerail(t, w, 'jam');
+    }
+    if (w.fault && now >= w.fault.until && !trains.some(t => bzOnSwitch(t, w))) {
+      const k = w.fault.kind;
+      w.fault = null; w.moving = false; w.until = now;
+      msg(`A(z) ${w.id}. váltót a pályamester ${k === 'VF' ? 'a felvágás után' : 'az aláváltás után'} megvizsgálta és helyreállította, újra használható.`, 'ok');
+    }
+  }
+  for (const t of trains) {
+    if (t.derailed && t.state === 'run') {
+      t.v = 0;
+      if (now >= t.derailed.clearAt) {
+        t.state = 'done'; t.parked = false; t.exitAt = now; t.cover = []; t.exiting = false;
+        if (typeof follow !== 'undefined' && follow === t.no) follow = null;
+        msg(`A kisiklott ${bzName(t)} mentése befejeződött, a szerelvényt elvontatták, a vágány felszabadult.`, 'ok');
+      }
+    } else if (t.hold && now >= t.hold.until) {
+      msg(`A(z) ${bzName(t)} a felvágás utáni vizsgálat után folytathatja útját.`, 'info');
+      t.hold = null;
+    }
+  }
+}
+function balesetPathPoint(t, start, d) {
+  bzPP = true;
+  let p, q;
+  try { p = trainPathPoint(t, start, d); q = trainPathPoint(t, start, d + 1); } finally { bzPP = false; }
+  const D = t.derailed, x = d - start, car = 24;
+  const amp = m => Math.max(0, 1 - Math.abs(m - D.d) / 75) * 3.6;
+  const k = Math.floor(x / car), f = (x - k * car) / car;
+  const j = n => amp(n * car) * (n % 2 ? 1 : -1) * D.side;
+  const off = j(k) * (1 - f) + j(k + 1) * f;
+  const dx = q[0] - p[0], dy = q[1] - p[1], l = Math.hypot(dx, dy) || 1;
+  return [p[0] - dy / l * off * l, p[1] + dx / l * off * l, p[2]];
+}
+function drawBaleset(c, cm, k) {
+  const on = (performance.now() / 450 | 0) % 2 === 0;
+  c.save();
+  c.font = `700 ${Math.round(clamp(11 * k, 9, 13))}px "Courier New", monospace`;
+  c.textAlign = 'center'; c.textBaseline = 'middle';
+  const tag = (x, y, text, red) => {
+    const w = c.measureText(text).width + 10;
+    c.fillStyle = red ? '#a3160ff0' : '#e8dfc6f0'; c.strokeStyle = '#16130e'; c.lineWidth = 1.2;
+    c.fillRect(x - w / 2, y - 8, w, 16); c.strokeRect(x - w / 2, y - 8, w, 16);
+    c.fillStyle = red ? '#fff4d8' : '#a3160f'; c.fillText(text, x, y + 0.5);
+  };
+  for (const id in SW) {
+    const w = SW[id];
+    if (!w.fault && !w.jam) continue;
+    const p = bzNodePt(w);
+    if (!p) continue;
+    const [x, y] = W2S(cm, p[0], p[1]);
+    if (x < -60 || y < -60 || x > cm.w + 60 || y > cm.h + 60) continue;
+    c.strokeStyle = on ? '#ff2a1a' : '#7a120c'; c.lineWidth = 2.5;
+    c.beginPath(); c.arc(x, y, 9 * clamp(k, 0.8, 1.4), 0, 7); c.stroke();
+    if (w.fault && w.fault.kind === 'AV' && trains.some(t => t.derailed && t.state === 'run' && t.derailed.sw === w.id)) continue;
+    tag(x, y + 22 * clamp(k, 0.8, 1.2), `${w.id}. ${w.fault ? (w.fault.kind === 'VF' ? 'FELVÁGVA' : 'SÉRÜLT') : 'FÉLÁLLÁS'}`, on);
+  }
+  for (const t of trains) {
+    if (!t.derailed || t.state !== 'run') continue;
+    const p = trainPathPoint(t, 0, t.derailed.d);
+    if (!p) continue;
+    const [x, y] = W2S(cm, p[0], p[1]);
+    if (x < -60 || y < -60 || x > cm.w + 60 || y > cm.h + 60) continue;
+    const s = 11 * clamp(k, 0.8, 1.4), o = t.dir > 0 ? 1 : -1, by = y + o * 16 + (o > 0 ? s * 2.2 : -18);
+    c.fillStyle = '#ffd400'; c.strokeStyle = '#a3160f'; c.lineWidth = 2;
+    c.beginPath(); c.moveTo(x, by - s * 2.2); c.lineTo(x + s, by); c.lineTo(x - s, by); c.closePath(); c.fill(); c.stroke();
+    c.fillStyle = '#16130e'; c.fillText('!', x, by - s * 0.6);
+    tag(x, by + 13, 'KISIKLÁS', true);
+  }
+  c.restore();
+}
+var bzAudio = null;
+function bzSound(big) {
+  try {
+    if (typeof speed !== 'undefined' && !speed) return;
+    const A = bzAudio || (bzAudio = new (window.AudioContext || window.webkitAudioContext)());
+    if (A.state === 'suspended') A.resume();
+    const t0 = A.currentTime + 0.02, dur = big ? 1.6 : 0.7;
+    const buf = A.createBuffer(1, Math.ceil(A.sampleRate * dur), A.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) {
+      const x = i / A.sampleRate;
+      d[i] = (Math.random() * 2 - 1) * Math.exp(-x * (big ? 2.4 : 6)) * (0.6 + 0.4 * Math.sin(x * 90)) + Math.sin(x * 2 * Math.PI * (big ? 55 : 140)) * Math.exp(-x * 4) * 0.5;
+    }
+    const s = A.createBufferSource(), f = A.createBiquadFilter(), g = A.createGain();
+    s.buffer = buf; f.type = 'lowpass'; f.frequency.value = big ? 1600 : 3200; g.gain.value = big ? 0.5 : 0.35;
+    s.connect(f); f.connect(g); g.connect(A.destination); s.start(t0);
+  } catch (e) {}
+}
+function bzBox(title, html) {
+  let b = document.getElementById('bzBox');
+  if (!b) {
+    b = document.createElement('div'); b.id = 'bzBox'; b.setAttribute('role', 'alertdialog');
+    document.body.append(b);
+  }
+  const pause = !autoMode && !tutor.on && speed > 0;
+  if (pause) { bzPrevSpeed = speed; setSpeed(0); }
+  b.innerHTML = `<div class="bz-card"><div class="bz-head">${title}<span>${fmt(now, false)}</span></div><div class="bz-body">${html}</div>
+    <div class="bz-foot"><button type="button" class="bz-ok">Tudomásul vettem${pause ? ', folytatom' : ''}</button></div></div>`;
+  b.hidden = false;
+  b.querySelector('.bz-ok').onclick = () => { b.hidden = true; if (pause && !speed) setSpeed(bzPrevSpeed || 1); };
+}
 function throwSwitch(w, pos) {
+  if (w.fault) return;
   if (w.pos === pos && !w.moving) return;
   w.target = pos; w.moving = true; w.until = now + 3;
+  balesetThrow(w);
 }
 const routeTrack = d => SIGS[d.start].kind === 'entry' ? d.end.slice(1) : d.start.slice(1);
 const routeDir = d => SIGS[d.start].dir;
@@ -1376,6 +1621,8 @@ function overrunConflict(def) {
   return null;
 }
 function routeProblem(def) {
+  const bzp = balesetRoute(def);
+  if (bzp) return bzp;
   if (activeFrom[def.start]) return `A(z) ${def.start} jelzőről már van lezárt vágányút (${activeFrom[def.start].def.name}).`;
   const overrun = overrunConflict(def);
   if (overrun) return overrun;
@@ -1486,6 +1733,7 @@ function manualSwitch(id, pos, bypass) {
   }
   showHands('pCommon:' + (bypass ? 'SK' : 'KA'), 'pSw:' + id);
   const w = SW[id];
+  if (w.fault) { msg(bzSwText(w), 'err'); return; }
   if (pos === undefined) pos = (w.moving ? w.target : w.pos) === 'N' ? 'R' : 'N';
   if (SEC[w.sec].lock) { msg(`A(z) ${id}. váltó vágányútban lezárva (${SEC[w.sec].lock}).`, 'err'); return; }
   if (SEC[w.sec].occ && !bypass) { msg(`A(z) ${id}. váltó szigetelése foglalt, nem állítható.`, 'err'); return; }
@@ -1496,6 +1744,7 @@ function manualSwitch(id, pos, bypass) {
   msg(`${id}. váltó állítása ${pos === 'N' ? 'egyenes (+)' : 'kitérő (−)'} állásba…`, 'info');
 }
 function localSwitchProblem(w) {
+  if (w.fault) return 'A váltó sérült, a javításig nem kezelhető.';
   if (w.moving) return 'A váltó még állítás alatt van.';
   if (active.some(r => w.id in r.def.sw)) return 'Vágányút tartja lezárva a váltót.';
   const clearance = 10;
@@ -2152,6 +2401,8 @@ const LOOK = 1600;
 function allowedSpeed(tr) {
   tr.nextSig = null; tr.nextSigDist = 1e9;
   if (tr.dwell) { tr.by = { t: 'dwell' }; return 0; }
+  if (tr.derailed) { tr.by = { t: 'baleset' }; return 0; }
+  if (tr.hold && now < tr.hold.until) { tr.by = { t: 'felvagas' }; return 0; }
   let vmax = tr.vmax / 3.6;
   if (tr.restrict) vmax = Math.min(vmax, tr.restrict / 3.6);
   if (tr.exiting) return vmax;
@@ -2194,7 +2445,7 @@ function allowedSpeed(tr) {
       else if (a === 'HIVO') cons(dEnd, 15 / 3.6, { t: 'sig15', id: sid });
     }
     if (dEnd > LOOK) break;
-    const nx = nextEdge(E, tr.dir);
+    const nx = balesetLook(E, tr.dir);
     if (nx.boundary) break;
     if (!nx.edge) { cons(dEnd - 10, 0, { t: 'block' }); break; }
     E = nx.edge; dStart = dEnd;
@@ -2254,7 +2505,7 @@ function moveTrain(tr, dt) {
   while (!tr.exiting) {
     const E = EDGE[tr.trail[0]];
     if (tr.s < E.len) break;
-    const nx = nextEdge(E, tr.dir);
+    const nx = balesetNext(tr, E);
     if (nx.edge) { tr.s -= E.len; tr.trail.unshift(nx.edge.id); onNode(tr, nx.node, E, nx.edge); }
     else if (nx.boundary) { tr.exiting = true; onNode(tr, nx.node, E, null); }
     else { tr.s = E.len; tr.v = 0; break; }
@@ -2379,6 +2630,7 @@ function step(dt) {
   updateSR();
   computeAspects();
   for (const tr of trains) if (tr.state === 'run') moveTrain(tr, dt);
+  balesetTick();
   computeOcc();
   for (const tr of trains) if (tr.state === 'run' && tr.restrict && tr.cover.length &&
       tr.cover.every(c => Object.values(LINES).some(L => L.secs.includes(EDGE[c.e].sec)))) tr.restrict = null;
@@ -3934,10 +4186,12 @@ function drawScene(c, cm) {
   const running = trains.filter(tr => tr.state === 'run');
   for (const tr of running) drawTrain(c, cm, tr, k);
   drawModelBridge(c, cm, true);
+  drawBaleset(c, cm, k);
   for (const tr of running) drawTrainLabel(c, cm, tr, k, hits);
   hitCache.set(c.canvas, hits);
 }
 function trainPathPoint(tr, start, d) {
+  if (tr.derailed && !bzPP) return balesetPathPoint(tr, start, d);
   let acc = start;
   for (let i = 0; i < tr.cover.length; i++) {
     const c = tr.cover[i], L = c.hi - c.lo;
@@ -5246,6 +5500,8 @@ phoneReceiveGrant.onclick = () => {
   renderGuide();
 };
 function statusOf(tr) {
+  const bzs = balesetStatus(tr);
+  if (bzs) return bzs;
   if (tr.state === 'pending') {
     if (now < tr.enter - OFFER_LEAD) return ['run', `várható ${LINES[originLine(tr)].name} felől`];
     if (tr.receiveAt == null) return ['wait', 'Fogadási engedélyre vár'];
@@ -6155,6 +6411,7 @@ function tutorSim(real) {
     for (const id in SW) { const w = SW[id]; if (w.moving && now >= w.until) { w.pos = w.target; w.moving = false; } }
     computeOcc(); updateSR(); computeAspects();
     for (const tr of trains) if (tr.state === 'run') moveTrain(tr, dt);
+    balesetTick();
     computeOcc(); releaseRoutes();
     releaseLineDirections();
     updateSR(); computeAspects(); updateCars(dt);
@@ -6445,7 +6702,7 @@ function snapshot() {
   return structuredClone({
     now, seed, COUNT, over: !!renderTT.over,
     trains: trains.map(t => ({ ...t })),
-    sw: Object.values(SW).map(w => [w.id, w.pos, w.target, w.moving, w.until, w.keyOut]),
+    sw: Object.values(SW).map(w => [w.id, w.pos, w.target, w.moving, w.until, w.keyOut, w.fault || null, w.jam || null]),
     sec: Object.values(SEC).map(s => [s.id, s.occ, s.lock]),
     SR: { ...SR }, ks: [KS.KS1.on, KS.KS2.on], lines: [LINES.W.dir, LINES.E.dir],
     hivo: Object.values(SIGS).map(s => [s.id, s.hivoUntil]),
@@ -6458,10 +6715,10 @@ function snapshot() {
 }
 function restore(snap) {
   const s = structuredClone(snap);
-  now = s.now; seed = s.seed; Object.assign(COUNT, s.COUNT); renderTT.over = s.over;
-  s.trains.forEach((t, i) => Object.assign(trains[i], t));
+  now = s.now; seed = s.seed; Object.assign(COUNT, { AV: 0, VF: 0, bzPts: 0 }, s.COUNT); renderTT.over = s.over;
+  s.trains.forEach((t, i) => Object.assign(trains[i], { derailed: null, hold: null }, t));
   for (let i = s.trains.length; i < trains.length; i++) if (TRAIN_INIT[i]) Object.assign(trains[i], structuredClone(TRAIN_INIT[i]));
-  for (const [id, pos, target, moving, until, keyOut] of s.sw) Object.assign(SW[id], { pos, target, moving, until, keyOut });
+  for (const [id, pos, target, moving, until, keyOut, fault, jam] of s.sw) Object.assign(SW[id], { pos, target, moving, until, keyOut, fault: fault || null, jam: jam || null });
   for (const [id, occ, lock] of s.sec) Object.assign(SEC[id], { occ, lock });
   Object.assign(SR, s.SR); [KS.KS1.on, KS.KS2.on] = s.ks; [LINES.W.dir, LINES.E.dir] = s.lines;
   for (const [id, until] of s.hivo) SIGS[id].hivoUntil = until;
@@ -6497,7 +6754,7 @@ function stateKey() {
     Object.values(SIGS).map(g => (g.hivoUntil || 0) > now),
     Object.values(phoneLines).map(v => [v.messages.length, v.queue.length, v.call ? v.call.type + ':' + v.call.stage : null])]);
 }
-Object.assign(COUNT, { pts: 0, disp: 0, thru: 0, ontime: 0, caused: 0, recovered: 0, servMin: 0, pen: 0, last10: 0, at10: 0, ev: [] });
+Object.assign(COUNT, { AV: 0, VF: 0, bzPts: 0, pts: 0, disp: 0, thru: 0, ontime: 0, caused: 0, recovered: 0, servMin: 0, pen: 0, last10: 0, at10: 0, ev: [] });
 let scoreSeen = { KO: 0, HB: 0, HK: 0 };
 function addScore(pts, text) {
   COUNT.pts += pts; COUNT.last10 += pts;
@@ -6555,7 +6812,7 @@ function scoreHTML(final) {
   const ev = C.ev.slice(0, final ? 8 : 12).map(e => `<li><i>${fmt(e.t, false)}</i><b class="${e.pts < 0 ? 'neg' : 'pos'}">${e.pts > 0 ? '+' : ''}${e.pts}</b><span>${e.text}</span></li>`).join('');
   return `<div class="sc-total"><b>${C.pts}</b><small>pont<br>${rankOf(C.pts)}</small></div>
     <div class="sc-grid">${row('Menesztett vonat', C.disp, C.disp * 10)}${row('Átengedett vonat', C.thru, C.thru * 8)}${row('Pontosan kihaladt', C.ontime, C.ontime * 5)}
-    ${row('Behozott késés (perc)', C.recovered, '')}${row('Okozott késés (perc)', C.caused, '')}${row('Szolgálatban', `${h} ó ${m} p`, Math.floor(C.servMin / 5))}${row('Levonás (kényszeroldás, hívójelzés)', '', -C.pen)}</div>
+    ${row('Behozott késés (perc)', C.recovered, '')}${row('Okozott késés (perc)', C.caused, '')}${row('Szolgálatban', `${h} ó ${m} p`, Math.floor(C.servMin / 5))}${row('Levonás (kényszeroldás, hívójelzés)', '', -C.pen)}${C.AV || C.VF ? row('Aláváltás (kisiklás) / váltófelvágás', `${C.AV || 0} / ${C.VF || 0}`, -(C.bzPts || 0)) : ''}</div>
     ${ev ? `<ul class="sc-ev">${ev}</ul>` : '<p class="sc-note">Még nincs pontszerző esemény. Menessz vagy engedj át egy vonatot!</p>'}
     ${autoMode ? '<p class="sc-note">Automata módban nem jár pont.</p>' : ''}`;
 }
