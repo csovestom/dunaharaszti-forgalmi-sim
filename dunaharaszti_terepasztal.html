@@ -849,6 +849,10 @@ html,body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout
 input,textarea,[contenteditable=""],[contenteditable=true]{-webkit-user-select:text;user-select:text}
 img,canvas,svg{-webkit-user-drag:none}
 </style>
+<style id="popupCss">
+@media(min-width:721px){body:not(.paged) #sigWrap{height:min(calc(100% - 58px),max(240px,calc((100% - 58px) * .8)),460px)}}
+html:not(.fekvo) body:not(.paged) #phonePanel{max-height:min(520px,calc(var(--tt-top,100dvh) - var(--phone-top,72px) - 8px));overflow:auto;overscroll-behavior:contain}
+</style>
 </head>
 <body data-page="">
 <header id="top">
@@ -7981,6 +7985,23 @@ window.bzMenu = { open: openMenu, close: closeMenu, start: startCourse, autoplay
     document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
     document.addEventListener('dblclick', stop, { passive: false });
   }
+})();
+</script>
+<script id="popupJs">
+(function () {
+  var root = document.documentElement;
+  function fit() {
+    var tt = document.getElementById('tt'), ph = document.getElementById('phonePanel'), v = '';
+    if (tt && ph && tt.offsetParent) {
+      var a = tt.getBoundingClientRect(), b = ph.getBoundingClientRect();
+      var top = parseFloat(getComputedStyle(root).getPropertyValue('--phone-top')) || 72;
+      if (a.width && a.left < b.right && a.right > b.left && a.top > top) v = Math.max(top + 180, a.top) + 'px';
+    }
+    if (root.style.getPropertyValue('--tt-top') !== v) { if (v) root.style.setProperty('--tt-top', v); else root.style.removeProperty('--tt-top'); }
+  }
+  window.addEventListener('resize', fit);
+  setInterval(fit, 500);
+  fit();
 })();
 </script>
 </body></html>
