@@ -849,10 +849,6 @@ html,body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout
 input,textarea,[contenteditable=""],[contenteditable=true]{-webkit-user-select:text;user-select:text}
 img,canvas,svg{-webkit-user-drag:none}
 </style>
-<style id="popupCss">
-@media(min-width:721px){body:not(.paged) #sigWrap{height:min(calc(100% - 58px),max(240px,calc((100% - 58px) * .8)),460px)}}
-html:not(.fekvo) body:not(.paged) #phonePanel{max-height:none;overflow:visible;transform-origin:100% 0;transform:scale(var(--ph-k,1))}
-</style>
 <style id="balesetCss">
 #bzBox{position:fixed;inset:0;z-index:9000;display:flex;align-items:center;justify-content:center;background:#0d0a0699;padding:16px}
 #bzBox[hidden]{display:none}
@@ -865,6 +861,16 @@ html:not(.fekvo) body:not(.paged) #phonePanel{max-height:none;overflow:visible;t
 #bzBox .bz-pts{font:700 16px "Courier New",monospace;color:#a3160f}
 #bzBox .bz-foot{padding:6px 14px 12px;text-align:right}
 #bzBox .bz-ok{font:700 13px "Courier New",monospace;background:#16130e;color:#efe6cc;border:0;padding:7px 12px;cursor:pointer}
+</style>
+<style id="popupCss">
+@media(min-width:721px){body:not(.paged) #sigWrap{height:min(calc(100% - 58px),max(240px,calc((100% - 58px) * .8)),460px)}}
+html:not(.fekvo) body:not(.paged) #phonePanel{max-height:none;overflow:visible;transform-origin:100% 0;transform:scale(var(--ph-k,1))}
+</style>
+<style id="ejjelCss">
+#top,#timebar,#tt,#phonePanel,.desk-head,#mapTools,.map-tools,#log{transition:filter .6s ease}
+:root[data-theme=dark] #top,:root[data-theme=dark] #timebar{filter:brightness(.58) saturate(.75) hue-rotate(-8deg)}
+:root[data-theme=dark] #phonePanel{filter:brightness(.62) saturate(.75) hue-rotate(-8deg)}
+:root[data-theme=dark] #tt,:root[data-theme=dark] .desk-head{filter:brightness(.72) saturate(.8)}
 </style>
 </head>
 <body data-page="">
@@ -8234,25 +8240,6 @@ window.bzMenu = { open: openMenu, close: closeMenu, start: startCourse, autoplay
   }
 })();
 </script>
-<script id="popupJs">
-(function () {
-  var root = document.documentElement;
-  function fit() {
-    var tt = document.getElementById('tt'), ph = document.getElementById('phonePanel'), k = 1;
-    if (ph && !ph.hidden && ph.offsetHeight && !root.classList.contains('fekvo') && !document.body.classList.contains('paged')) {
-      var top = parseFloat(getComputedStyle(root).getPropertyValue('--phone-top')) || 72, bottom = innerHeight - 8;
-      var b = ph.getBoundingClientRect(), right = b.right, left = right - ph.offsetWidth;
-      if (tt && tt.offsetParent) { var a = tt.getBoundingClientRect(); if (a.width && a.left < right && a.right > left && a.top > top) bottom = Math.min(bottom, a.top - 8); }
-      k = Math.max(0.5, Math.min(1, (bottom - top) / ph.offsetHeight));
-    }
-    var v = k < 1 ? k.toFixed(3) : '';
-    if (root.style.getPropertyValue('--ph-k') !== v) { if (v) root.style.setProperty('--ph-k', v); else root.style.removeProperty('--ph-k'); }
-  }
-  window.addEventListener('resize', fit);
-  setInterval(fit, 400);
-  fit();
-})();
-</script>
 <script id="pultSkipJs">
 (function () {
   if (typeof drawPult !== 'function' || drawPult.__skip) return;
@@ -8330,6 +8317,23 @@ window.bzMenu = { open: openMenu, close: closeMenu, start: startCourse, autoplay
   };
   wrapped.__skip = true; wrapped.__real = real; wrapped.__memo = memo;
   drawPult = wrapped;
+})();
+</script>
+<script id="popupJs">
+(function () {
+  var root = document.documentElement;
+  function fit() {
+    var ph = document.getElementById('phonePanel'), k = 1;
+    if (ph && !ph.hidden && ph.offsetHeight && !root.classList.contains('fekvo') && !document.body.classList.contains('paged')) {
+      var top = parseFloat(getComputedStyle(root).getPropertyValue('--phone-top')) || 72;
+      k = Math.max(0.5, Math.min(1, (innerHeight - top - 8) / ph.offsetHeight, innerHeight * 0.6 / ph.offsetHeight, innerWidth * 0.3 / ph.offsetWidth));
+    }
+    var v = k < 1 ? k.toFixed(3) : '';
+    if (root.style.getPropertyValue('--ph-k') !== v) { if (v) root.style.setProperty('--ph-k', v); else root.style.removeProperty('--ph-k'); }
+  }
+  window.addEventListener('resize', fit);
+  setInterval(fit, 400);
+  fit();
 })();
 </script>
 </body></html>
