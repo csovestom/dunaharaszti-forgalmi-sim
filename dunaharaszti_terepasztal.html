@@ -851,7 +851,7 @@ img,canvas,svg{-webkit-user-drag:none}
 </style>
 <style id="popupCss">
 @media(min-width:721px){body:not(.paged) #sigWrap{height:min(calc(100% - 58px),max(240px,calc((100% - 58px) * .8)),460px)}}
-html:not(.fekvo) body:not(.paged) #phonePanel{max-height:min(520px,calc(var(--tt-top,100dvh) - var(--phone-top,72px) - 8px));overflow:auto;overscroll-behavior:contain}
+html:not(.fekvo) body:not(.paged) #phonePanel{max-height:none;overflow:visible;transform-origin:100% 0;transform:scale(var(--ph-k,1))}
 </style>
 </head>
 <body data-page="">
@@ -7991,16 +7991,18 @@ window.bzMenu = { open: openMenu, close: closeMenu, start: startCourse, autoplay
 (function () {
   var root = document.documentElement;
   function fit() {
-    var tt = document.getElementById('tt'), ph = document.getElementById('phonePanel'), v = '';
-    if (tt && ph && tt.offsetParent) {
-      var a = tt.getBoundingClientRect(), b = ph.getBoundingClientRect();
-      var top = parseFloat(getComputedStyle(root).getPropertyValue('--phone-top')) || 72;
-      if (a.width && a.left < b.right && a.right > b.left && a.top > top) v = Math.max(top + 180, a.top) + 'px';
+    var tt = document.getElementById('tt'), ph = document.getElementById('phonePanel'), k = 1;
+    if (ph && !ph.hidden && ph.offsetHeight && !root.classList.contains('fekvo') && !document.body.classList.contains('paged')) {
+      var top = parseFloat(getComputedStyle(root).getPropertyValue('--phone-top')) || 72, bottom = innerHeight - 8;
+      var b = ph.getBoundingClientRect(), right = b.right, left = right - ph.offsetWidth;
+      if (tt && tt.offsetParent) { var a = tt.getBoundingClientRect(); if (a.width && a.left < right && a.right > left && a.top > top) bottom = Math.min(bottom, a.top - 8); }
+      k = Math.max(0.5, Math.min(1, (bottom - top) / ph.offsetHeight));
     }
-    if (root.style.getPropertyValue('--tt-top') !== v) { if (v) root.style.setProperty('--tt-top', v); else root.style.removeProperty('--tt-top'); }
+    var v = k < 1 ? k.toFixed(3) : '';
+    if (root.style.getPropertyValue('--ph-k') !== v) { if (v) root.style.setProperty('--ph-k', v); else root.style.removeProperty('--ph-k'); }
   }
   window.addEventListener('resize', fit);
-  setInterval(fit, 500);
+  setInterval(fit, 400);
   fit();
 })();
 </script>
