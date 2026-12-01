@@ -151,6 +151,9 @@ kbd{font:700 11px var(--mono);padding:1px 5px;border-radius:3px;background:#fffa
 body.chrome-off:not(.paged) #top,body.chrome-off:not(.paged) #timebar{display:none}
 body.chrome-off #btnChrome svg{transform:rotate(180deg)}
 body.paged #chromeBar{display:none}
+#mapClock{display:none;flex-basis:100%}
+body.chrome-off:not(.paged) #mapClock{display:flex}
+#mapClock #clock{box-shadow:var(--shadow),inset 0 2px 6px #000}
 .split:hover,.split.drag,.split:focus-visible{background:#8a6a26;outline:none}
 .split:hover::after,.split.drag::after{background:#ffd75e}
 #sigWrap{display:none;position:absolute;left:12px;top:56px;z-index:4;height:min(330px,calc(100% - 24px));min-height:110px;max-height:calc(100% - 20px);aspect-ratio:21/38;
@@ -958,6 +961,7 @@ html:not(.fekvo) body:not(.paged) #phonePanel{max-height:none;overflow:visible;t
       <div class="grp"><button id="camAuto" aria-pressed="true" title="Követő kamera (K). Megtartja a kézzel beállított nagyítást. A térkép elhúzásával 20 másodpercre szünetel." class="on">Követés</button></div>
       <div class="grp"><button id="aerialBtn" aria-pressed="false" title="A 2018-as légifotó be- és kikapcsolása">Légifotó</button></div>
       <output id="routePrompt" hidden></output>
+      <div id="mapClock"></div>
     </div>
     <small class="map-source" id="mapSource">Terepreferencia · Google Earth (2018–2020), Apple Térképek</small>
     <div class="map-scale">
@@ -6535,9 +6539,7 @@ function syncPaged() {
   const pw = $('#pultWrap'), tt = $('#tt');
   if (on && !wasPaged) desktopDesk = { pultOpen: !pw.classList.contains('closed'), panelOpen: !tt.classList.contains('closed'), tab: deskTab };
   document.body.classList.toggle('paged', on);
-  const tb = document.querySelector('.timebox');
-  if (on && tb.parentNode.id !== 'pager') $('#pager').append(tb);
-  else if (!on && tb.parentNode.id === 'pager') $('.top-identity').append(tb);
+  placeClock();
   if (on) { setPage(page); return; }
   document.body.dataset.page = '';
   if (wasPaged) {
@@ -6737,8 +6739,14 @@ $('#btnFull').hidden = !fsSupported;
 $('#btnFull').onclick = toggleFullscreen;
 document.addEventListener('fullscreenchange', syncFullscreen);
 document.addEventListener('webkitfullscreenchange', syncFullscreen);
+function placeClock() {
+  const tb = document.querySelector('.timebox');
+  const dest = isPaged() ? $('#pager') : document.body.classList.contains('chrome-off') ? $('#mapClock') : $('.top-identity');
+  if (tb.parentNode !== dest) dest.append(tb);
+}
 function setChrome(show, init) {
   document.body.classList.toggle('chrome-off', !show);
+  placeClock();
   const b = $('#btnChrome');
   b.setAttribute('aria-expanded', String(show));
   b.title = show ? 'Fejléc elrejtése (F)' : 'Fejléc visszahozása (F)';
