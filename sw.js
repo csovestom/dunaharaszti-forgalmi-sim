@@ -1,7 +1,7 @@
 // Dunaharaszti Forgalmi Szimulátor – service worker az offline működéshez.
 // Hálózat először: ha van net, mindig a GitHubon lévő legfrissebb fájlt kapod
 // (így a szimulátor frissítéséhez elég a HTML-t lecserélni), net nélkül a mentett példányt.
-const CACHE = 'dunaharaszti-v24';
+const CACHE = 'dunaharaszti-v25';
 const FILES = [
   './',
   './index.html',
@@ -22,7 +22,7 @@ self.addEventListener('install', (e) => {
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE && k.startsWith(CACHE.replace(/\d+$/, ''))).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });

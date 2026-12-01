@@ -52,10 +52,6 @@
 <style>
   html,body{margin:0;height:100%;background:#141a14;overflow:hidden}
   iframe{position:fixed;inset:0;width:100%;height:100%;border:0;display:block}
-  #frissites{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:10;display:none;
-    background:#e8dcb4;color:#1f2a1f;font:600 14px Georgia,serif;padding:10px 14px;border-radius:4px;
-    box-shadow:0 3px 10px rgba(0,0,0,.45);align-items:center;gap:10px}
-  #frissites button{font:inherit;background:#1f2a1f;color:#e8dcb4;border:0;border-radius:3px;padding:6px 10px;cursor:pointer}
 </style>
 <style id="fejlecCss">
 @media(max-width:1250px) and (min-width:861px){body:not(.paged) #top{padding-left:10px;padding-right:10px}body:not(.paged) #top .top-identity{margin-inline:112px}body:not(.paged) #top .top-controls{flex-wrap:nowrap}}
@@ -71,7 +67,6 @@ img,canvas,svg{-webkit-user-drag:none}
 <!-- A szimulátor maga változatlanul a dunaharaszti_terepasztal.html fájlban van.
      Frissítéshez elég azt a fájlt lecserélni, ezt a fájlt nem kell módosítani. -->
 <iframe id="sim" title="Dunaharaszti Forgalmi Szimulátor" allow="fullscreen; clipboard-write" allowfullscreen></iframe>
-<div id="frissites">Új változat érhető el. <button type="button" id="frissitesGomb">Újratöltés</button></div>
 <script>
   // A címsorban megadott paraméterek (pl. ?kezdes=06:00) továbbmennek a szimulátornak
   var sim = document.getElementById('sim');
@@ -85,18 +80,8 @@ img,canvas,svg{-webkit-user-drag:none}
   // Offline működés: service worker
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js').then(function (reg) {
-        reg.addEventListener('updatefound', function () {
-          var w = reg.installing;
-          w && w.addEventListener('statechange', function () {
-            if (w.state === 'installed' && navigator.serviceWorker.controller) {
-              document.getElementById('frissites').style.display = 'flex';
-            }
-          });
-        });
-      }).catch(function () {});
+      navigator.serviceWorker.register('sw.js').catch(function () {});
     });
-    document.getElementById('frissitesGomb').addEventListener('click', function () { location.reload(); });
   }
 </script>
 </body>
