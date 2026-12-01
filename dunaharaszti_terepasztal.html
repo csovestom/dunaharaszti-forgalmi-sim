@@ -6737,17 +6737,17 @@ $('#btnFull').hidden = !fsSupported;
 $('#btnFull').onclick = toggleFullscreen;
 document.addEventListener('fullscreenchange', syncFullscreen);
 document.addEventListener('webkitfullscreenchange', syncFullscreen);
-function setChrome(show) {
+function setChrome(show, init) {
   document.body.classList.toggle('chrome-off', !show);
   const b = $('#btnChrome');
   b.setAttribute('aria-expanded', String(show));
   b.title = show ? 'Fejléc elrejtése (F)' : 'Fejléc visszahozása (F)';
   b.setAttribute('aria-label', show ? 'Fejléc elrejtése' : 'Fejléc visszahozása');
   if (show) delete LAYOUT.chromeOff; else LAYOUT.chromeOff = true;
-  saveLayout(); resize();
+  if (!init) { saveLayout(); resize(); }
 }
 $('#btnChrome').onclick = () => setChrome(document.body.classList.contains('chrome-off'));
-if (LAYOUT.chromeOff) setChrome(false);
+if (LAYOUT.chromeOff) setChrome(false, true);
 $('.phone-head').addEventListener('pointerdown', e => {
   if (e.button !== 0 || e.target.closest('button')) return;
   const r = phonePanel.getBoundingClientRect(), ox = e.clientX - r.left, oy = e.clientY - r.top;
