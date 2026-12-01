@@ -143,6 +143,14 @@ kbd{font:700 11px var(--mono);padding:1px 5px;border-radius:3px;background:#fffa
 .split-h::after{width:42px;height:2px}
 .split-v{width:7px;cursor:col-resize;border-left:1px solid #0c110c;border-right:1px solid #0c110c;background:var(--grain),linear-gradient(90deg,#3a4733,#1d261a)}
 .split-v::after{width:2px;height:42px}
+.split.collapsed{cursor:pointer}
+#chromeBar{flex:none;height:0;position:relative;z-index:6;display:flex;justify-content:center}
+#btnChrome{position:absolute;top:0;width:52px;height:17px;min-height:0;padding:0;display:grid;place-items:center;border:1px solid #6b6a4c;border-top:0;border-radius:0 0 9px 9px;background:var(--grain),#1b241ae8;color:#e8dfb8;box-shadow:var(--shadow);cursor:pointer}
+#btnChrome svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+#btnChrome:hover,#btnChrome:focus-visible{background:#8a6a26;color:#fff3c4;outline:none}
+body.chrome-off:not(.paged) #top,body.chrome-off:not(.paged) #timebar{display:none}
+body.chrome-off #btnChrome svg{transform:rotate(180deg)}
+body.paged #chromeBar{display:none}
 .split:hover,.split.drag,.split:focus-visible{background:#8a6a26;outline:none}
 .split:hover::after,.split.drag::after{background:#ffd75e}
 #sigWrap{display:none;position:absolute;left:12px;top:56px;z-index:4;height:min(330px,calc(100% - 24px));min-height:110px;max-height:calc(100% - 20px);aspect-ratio:21/38;
@@ -901,6 +909,7 @@ html:not(.fekvo) body:not(.paged) #phonePanel{max-height:none;overflow:visible;t
     <button id="btnAuto" aria-pressed="false" title="Automata mód: a játék elvégzi a forgalmi szolgálatot (A)">Automata</button>
     <button id="btnTheme" aria-pressed="false" title="Világos/sötét mód: Napszak (a szimulált idő szerint) → Sötét → Világos (D)">Napszak: nap</button>
     <button id="btnHelp" aria-haspopup="dialog">Útmutató</button>
+    <button type="button" id="btnFull" aria-pressed="false" title="Teljes képernyő">Teljes képernyő</button>
   </div>
   <button type="button" id="btnSims" title="Összes forgalmi szimulátor (új lapon nyílik)"><img class="sims-ic" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23667a69'/%3E%3Crect x='0' y='29' width='64' height='6' fill='%23ece6d2'/%3E%3Ccircle cx='46' cy='16' r='8' fill='%2338b34f' stroke='%23111' stroke-width='3'/%3E%3C/svg%3E" alt=""><span>összes forgalmi szimulátor</span></button>
 </header>
@@ -935,6 +944,7 @@ html:not(.fekvo) body:not(.paged) #phonePanel{max-height:none;overflow:visible;t
     <span id="tbEnd"></span>
   </div>
 </div>
+<div id="chromeBar"><button type="button" id="btnChrome" aria-controls="top timebar" aria-expanded="true" title="Fejléc elrejtése (F)" aria-label="Fejléc elrejtése"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"></path></svg></button></div>
 <div id="main">
   <div id="mapWrap">
     <canvas id="map" aria-label="Interaktív terepasztal, Soroksár – Dunaharaszti – Taksony"></canvas>
@@ -981,13 +991,13 @@ html:not(.fekvo) body:not(.paged) #phonePanel{max-height:none;overflow:visible;t
     <div id="sigWrap"><canvas id="sigView" width="420" height="760" role="button" tabindex="0" aria-label="Jelző közelkép. Kattintásra bezárható." title="Bezárás"></canvas></div>
     <div id="log"></div>
   </div>
-  <div class="split split-h" id="splitDesk" role="separator" aria-orientation="horizontal" aria-label="Terepasztal és pult közti elválasztó – húzd, dupla kattintás: alaphelyzet" tabindex="0" title="Húzd a méretezéshez · dupla kattintás: alaphelyzet"></div>
+  <div class="split split-h" id="splitDesk" role="separator" aria-orientation="horizontal" aria-label="Terepasztal és pult közti elválasztó – Húzd a méretezéshez · dupla kattintás: az alsó panelek elrejtése" tabindex="0" title="Húzd a méretezéshez · dupla kattintás: az alsó panelek elrejtése"></div>
   <div id="bottom">
   <div id="pultWrap">
     <div class="desk-head">Dominó 55 kezelőpult <span id="pultHint">Kezdőgomb → célgomb</span></div>
     <canvas id="pultCanvas" aria-label="Dominó 55 kezelőpult"></canvas>
   </div>
-  <div class="split split-v" id="splitPult" role="separator" aria-orientation="vertical" aria-label="Pult és oldalpanel közti elválasztó – húzd, dupla kattintás: alaphelyzet" tabindex="0" title="Húzd a méretezéshez · dupla kattintás: alaphelyzet"></div>
+  <div class="split split-v" id="splitPult" role="separator" aria-orientation="vertical" aria-label="Pult és oldalpanel közti elválasztó – Húzd a méretezéshez · dupla kattintás: az oldalpanel elrejtése" tabindex="0" title="Húzd a méretezéshez · dupla kattintás: az oldalpanel elrejtése"></div>
   <div id="tt" class="paper-dark">
     <div class="desk-tabs" role="tablist" aria-label="Oldalpanel">
       <button type="button" role="tab" data-tab="guide" aria-selected="false" aria-controls="guideBody">Segítő <span id="guideCount" class="count" hidden>0</span></button>
@@ -5052,6 +5062,7 @@ window.addEventListener('keydown', e => {
   else if (e.key.toLowerCase() === 'k') setCamAuto(!camAuto);
   else if (e.key.toLowerCase() === 'd') cycleTheme();
   else if (e.key.toLowerCase() === 'p') $('#btnPult').click();
+  else if (e.key.toLowerCase() === 'f') $('#btnChrome').click();
 });
 const phonePanel = $('#phonePanel');
 const phoneLog = $('#phoneLog');
@@ -6645,16 +6656,46 @@ const LAYOUT = (() => { try { return JSON.parse(localStorage.getItem('dunaharasz
 const DEFAULT_DESK_SHARE = 0.535, DEFAULT_PULT_SHARE = 0.58;
 function defaultPultShare(deskH) { const w = $('#bottom').getBoundingClientRect().width, hh = $('#pultWrap .desk-head')?.offsetHeight || 0; return w ? clamp((((deskH || $('#bottom').offsetHeight) - hh) * 1310 / 560 + 6) / w, 0.3, Math.max(0.3, Math.min(0.7, 1 - 460 / w))) : DEFAULT_PULT_SHARE; }
 function saveLayout() { try { localStorage.setItem('dunaharaszti-layout', JSON.stringify(LAYOUT)); } catch {} }
+let deskRestore = null;
+const SPLIT_TEXT = {
+  deskOpen: 'Húzd a méretezéshez · dupla kattintás: az alsó panelek elrejtése',
+  deskClosed: 'Dupla kattintás: az alsó panelek visszahozása',
+  pultOpen: 'Húzd a méretezéshez · dupla kattintás: az oldalpanel elrejtése',
+  ttClosed: 'Dupla kattintás: az oldalpanel visszahozása',
+  pultClosed: 'Dupla kattintás: a pult visszahozása'
+};
+function labelSplit(el, name, text) {
+  if (el.title !== text) { el.title = text; el.setAttribute('aria-label', `${name} – ${text}`); }
+}
+function toggleSplit(el) {
+  if (isPaged()) return;
+  const pw = $('#pultWrap'), tt = $('#tt'), pOpen = !pw.classList.contains('closed'), tOpen = !tt.classList.contains('closed');
+  if (el.id === 'splitDesk') {
+    if (pOpen || tOpen) {
+      deskRestore = { pult: pOpen, tt: tOpen };
+      pw.classList.add('closed'); tt.classList.add('closed');
+    } else {
+      const r = deskRestore || { pult: true, tt: true };
+      pw.classList.toggle('closed', !r.pult); tt.classList.toggle('closed', !r.tt);
+      deskRestore = null;
+    }
+  } else if (pOpen && tOpen) tt.classList.add('closed');
+  else if (!tOpen) tt.classList.remove('closed');
+  else pw.classList.remove('closed');
+  resize();
+}
 function setupSplit(el, key, fromEvent, step) {
   el.addEventListener('pointerdown', e => {
-    if (e.button !== 0) return;
+    if (e.button !== 0 || el.classList.contains('collapsed')) return;
     e.preventDefault(); el.setPointerCapture(e.pointerId); el.classList.add('drag');
     const move = ev => { LAYOUT[key] = fromEvent(ev); resize(); };
     const up = () => { el.removeEventListener('pointermove', move); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up); el.classList.remove('drag'); saveLayout(); };
     el.addEventListener('pointermove', move); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
   });
-  el.addEventListener('dblclick', () => { delete LAYOUT[key]; saveLayout(); resize(); });
+  el.addEventListener('dblclick', () => toggleSplit(el));
   el.addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); toggleSplit(el); return; }
+    if (el.classList.contains('collapsed')) return;
     const d = step(e.key); if (!d) return;
     e.preventDefault(); e.stopPropagation(); LAYOUT[key] = d(LAYOUT[key]); saveLayout(); resize();
   });
@@ -6663,6 +6704,37 @@ setupSplit($('#splitDesk'), 'desk', e => { const r = $('#main').getBoundingClien
   k => k === 'ArrowUp' ? v => (v || $('#bottom').offsetHeight) + 20 : k === 'ArrowDown' ? v => Math.max(120, (v || $('#bottom').offsetHeight) - 20) : null);
 setupSplit($('#splitPult'), 'pult', e => { const r = $('#bottom').getBoundingClientRect(); return clamp((e.clientX - r.left) / r.width, 0.2, 0.85); },
   k => k === 'ArrowLeft' ? v => clamp((v || defaultPultShare()) - 0.03, 0.2, 0.85) : k === 'ArrowRight' ? v => clamp((v || defaultPultShare()) + 0.03, 0.2, 0.85) : null);
+const fsRoot = document.documentElement;
+const fsSupported = !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+const fsActive = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+function toggleFullscreen() {
+  if (!fsSupported) return;
+  if (fsActive()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+  else {
+    const p = (fsRoot.requestFullscreen || fsRoot.webkitRequestFullscreen).call(fsRoot);
+    if (p && p.catch) p.catch(() => {});
+  }
+}
+function syncFullscreen() {
+  const on = fsActive(), b = $('#btnFull');
+  b.setAttribute('aria-pressed', String(on));
+  b.title = on ? 'Kilépés a teljes képernyőből (Esc)' : 'Teljes képernyő';
+}
+$('#btnFull').hidden = !fsSupported;
+$('#btnFull').onclick = toggleFullscreen;
+document.addEventListener('fullscreenchange', syncFullscreen);
+document.addEventListener('webkitfullscreenchange', syncFullscreen);
+function setChrome(show) {
+  document.body.classList.toggle('chrome-off', !show);
+  const b = $('#btnChrome');
+  b.setAttribute('aria-expanded', String(show));
+  b.title = show ? 'Fejléc elrejtése (F)' : 'Fejléc visszahozása (F)';
+  b.setAttribute('aria-label', show ? 'Fejléc elrejtése' : 'Fejléc visszahozása');
+  if (show) delete LAYOUT.chromeOff; else LAYOUT.chromeOff = true;
+  saveLayout(); resize();
+}
+$('#btnChrome').onclick = () => setChrome(document.body.classList.contains('chrome-off'));
+if (LAYOUT.chromeOff) setChrome(false);
 $('.phone-head').addEventListener('pointerdown', e => {
   if (e.button !== 0 || e.target.closest('button')) return;
   const r = phonePanel.getBoundingClientRect(), ox = e.clientX - r.left, oy = e.clientY - r.top;
@@ -7129,12 +7201,17 @@ function resize() {
   bottom.classList.toggle('stack', isPaged() && pOpen && tOpen);
   bottom.classList.toggle('hidden', !pOpen && !tOpen);
   pw.classList.toggle('full', !tOpen);
-  $('#splitDesk').hidden = !pOpen && !tOpen;
-  $('#splitPult').hidden = !pOpen || !tOpen;
+  const deskSplit = $('#splitDesk'), pultSplit = $('#splitPult'), deskShown = pOpen || tOpen;
+  deskSplit.hidden = false;
+  deskSplit.classList.toggle('collapsed', !deskShown);
+  labelSplit(deskSplit, 'Terepasztal és pult közti elválasztó', SPLIT_TEXT[deskShown ? 'deskOpen' : 'deskClosed']);
+  pultSplit.hidden = !(pOpen && tOpen) && (compactDesk.matches || isPaged() || !deskShown);
+  pultSplit.classList.toggle('collapsed', !(pOpen && tOpen));
+  labelSplit(pultSplit, 'Pult és oldalpanel közti elválasztó', SPLIT_TEXT[pOpen && tOpen ? 'pultOpen' : tOpen ? 'pultClosed' : 'ttClosed']);
   const mainH = $('#main').getBoundingClientRect().height;
   const deskH = clamp(LAYOUT.desk || mainH * DEFAULT_DESK_SHARE, 120, Math.max(120, mainH - 110));
   bottom.style.setProperty('--desk-height', Math.round(deskH) + 'px');
-  pw.style.width = pOpen && tOpen ? `${((LAYOUT.pult ?? defaultPultShare(deskH)) * 100).toFixed(2)}%` : '';
+  pw.style.width = pOpen && tOpen ? `${((LAYOUT.pult ?? defaultPultShare(deskH)) * 100).toFixed(2)}%` : pOpen && !pultSplit.hidden ? `calc(100% - ${pultSplit.offsetWidth}px)` : '';
   if (pOpen) {
     const w = pw.getBoundingClientRect().width;
     const h = Math.max(0, (isPaged() ? pw : bottom).getBoundingClientRect().height - pw.querySelector('.desk-head').offsetHeight);
