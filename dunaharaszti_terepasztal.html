@@ -150,6 +150,7 @@ kbd{font:700 11px var(--mono);padding:1px 5px;border-radius:3px;background:#fffa
 #btnChrome:hover,#btnChrome:focus-visible{background:#8a6a26;color:#fff3c4;outline:none}
 body.chrome-off:not(.paged) #top,body.chrome-off:not(.paged) #timebar{display:none}
 body.chrome-off #btnChrome svg{transform:rotate(180deg)}
+body.chrome-mid:not(.paged) #top .top-controls,body.chrome-mid:not(.paged) #timebar{display:none}
 body.paged #chromeBar{display:none}
 #mapClock{display:none;flex-basis:100%}
 body.chrome-off:not(.paged) #mapClock{display:flex}
@@ -947,7 +948,7 @@ html:not(.fekvo) body:not(.paged) #phonePanel{max-height:none;overflow:visible;t
     <span id="tbEnd"></span>
   </div>
 </div>
-<div id="chromeBar"><button type="button" id="btnChrome" aria-controls="top timebar" aria-expanded="true" title="Fejléc elrejtése (F)" aria-label="Fejléc elrejtése"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"></path></svg></button></div>
+<div id="chromeBar"><button type="button" id="btnChrome" aria-controls="top timebar" aria-expanded="true" title="A gombsor és az időkezelés elrejtése (F)" aria-label="A gombsor és az időkezelés elrejtése"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"></path></svg></button></div>
 <div id="main">
   <div id="mapWrap">
     <canvas id="map" aria-label="Interaktív terepasztal, Soroksár – Dunaharaszti – Taksony"></canvas>
@@ -6744,18 +6745,22 @@ function placeClock() {
   const dest = isPaged() ? $('#pager') : document.body.classList.contains('chrome-off') ? $('#mapClock') : $('.top-identity');
   if (tb.parentNode !== dest) dest.append(tb);
 }
-function setChrome(show, init) {
-  document.body.classList.toggle('chrome-off', !show);
+const CHROME_TEXT = ['A gombsor és az időkezelés elrejtése (F)', 'Teljes fejléc elrejtése (F)', 'Fejléc visszahozása (F)'];
+function setChrome(level, init) {
+  document.body.classList.toggle('chrome-mid', level === 1);
+  document.body.classList.toggle('chrome-off', level === 2);
   placeClock();
   const b = $('#btnChrome');
-  b.setAttribute('aria-expanded', String(show));
-  b.title = show ? 'Fejléc elrejtése (F)' : 'Fejléc visszahozása (F)';
-  b.setAttribute('aria-label', show ? 'Fejléc elrejtése' : 'Fejléc visszahozása');
-  if (show) delete LAYOUT.chromeOff; else LAYOUT.chromeOff = true;
+  b.setAttribute('aria-expanded', String(level < 2));
+  b.title = CHROME_TEXT[level];
+  b.setAttribute('aria-label', CHROME_TEXT[level].replace(' (F)', ''));
+  delete LAYOUT.chromeOff;
+  if (level) LAYOUT.chrome = level; else delete LAYOUT.chrome;
   if (!init) { saveLayout(); resize(); }
 }
-$('#btnChrome').onclick = () => setChrome(document.body.classList.contains('chrome-off'));
-if (LAYOUT.chromeOff) setChrome(false, true);
+const chromeLevel = () => document.body.classList.contains('chrome-off') ? 2 : document.body.classList.contains('chrome-mid') ? 1 : 0;
+$('#btnChrome').onclick = () => setChrome((chromeLevel() + 1) % 3);
+if (LAYOUT.chrome || LAYOUT.chromeOff) setChrome(LAYOUT.chrome === 1 ? 1 : 2, true);
 $('.phone-head').addEventListener('pointerdown', e => {
   if (e.button !== 0 || e.target.closest('button')) return;
   const r = phonePanel.getBoundingClientRect(), ox = e.clientX - r.left, oy = e.clientY - r.top;
