@@ -5094,6 +5094,7 @@ function phoneMessage(line, side, words) {
   const message = { side, words, time: fmt(now) };
   const messages = phoneLines[line].messages;
   messages.push(message);
+  if (autoMode && side !== 'system') msg(`${side === 'player' ? 'Dunaharaszti' : LINES[line].name}: ${words}`, 'info', true);
   if (messages.length > 48) messages.shift();
   if (phonePanel.hidden || phoneLine !== line) return;
   phoneEmpty.hidden = true;
@@ -5201,6 +5202,17 @@ function queuePhoneCall(line, type, train) {
   phoneNotified.add(key);
   phoneLines[line].queue.push({ type, train });
 }
+const phonePopped = new WeakSet();
+function phonePopup() {
+  const line = ringingLine();
+  if (line == null) return;
+  const item = phoneLines[line].queue[0];
+  if (phonePopped.has(item)) return;
+  phonePopped.add(item);
+  if (autoMode || isPaged() || (tutor.on && !tutor.phone)) return;
+  if (phonePanel.hidden) { phonePanel.hidden = false; phoneTrigger.setAttribute('aria-expanded', 'true'); selectPhoneLine(line); }
+  else if (!phoneLines[phoneLine].call) selectPhoneLine(line);
+}
 function phoneTick() {
   phoneAutoTick();
   for (const line of Object.keys(phoneLines)) {
@@ -5212,6 +5224,7 @@ function phoneTick() {
   for (const train of trains) {
     if (train.enterAt != null) autoReceiveNotice(train);
   }
+  phonePopup();
   renderPhone();
 }
 function autoReceiveNotice(train) {
@@ -7015,18 +7028,6 @@ function autoWindows(real) {
   if (!autoMode) return;
   if ((autoWin.acc += real) < 0.25) return;
   const dt = autoWin.acc; autoWin.acc = 0;
-  const busy = Object.keys(phoneLines).find(l => phoneLines[l].call) || ringingLine();
-  if (busy) {
-    autoWin.phoneIdle = 0;
-    if (phonePanel.hidden && !autoWin.phoneDismissed) {
-      phonePanel.hidden = false; phoneTrigger.setAttribute('aria-expanded', 'true');
-      selectPhoneLine(busy); autoWin.phone = true;
-    } else if (autoWin.phone && phoneLine !== busy && !phoneLines[phoneLine].call) selectPhoneLine(busy);
-  } else if ((autoWin.phoneIdle += dt) > 2.5) {
-    autoWin.phoneDismissed = false;
-    if (autoWin.phone && !phonePanel.hidden) { phonePanel.hidden = true; phoneTrigger.setAttribute('aria-expanded', 'false'); }
-    autoWin.phone = false;
-  }
   const list = approachingTrains();
   const near = list.find(tr => tr.nextSig && tr.nextSigDist < 900);
   if (near) {
