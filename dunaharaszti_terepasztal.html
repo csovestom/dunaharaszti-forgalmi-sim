@@ -2342,7 +2342,8 @@ function exitWaitsForPermission(r) {
   if (SIGS[r.def.start].kind !== 'exit' || (tutor.on && !tutor.phone)) return null;
   const sid = r.def.start;
   return trains.find(t => throughAwaiting(t) && t.departurePermission !== true &&
-    (t.dir > 0 ? 'V' : 'K') + (t.actualTrack ?? t.track) === sid) || null;
+    (t.dir > 0 ? 'V' : 'K') + (t.actualTrack ?? t.track) === sid &&
+    (t.actualTrack != null || !trains.some(o => o !== t && (o.state === 'run' || o.parked) && o.actualTrack != null && String(o.actualTrack) === String(t.track)))) || null;
 }
 function dispatchReady(tr) {
   return tr.awaitDispatch && tr.dispatchAt == null && stationStop(tr) && !tr.dwell;
@@ -5067,7 +5068,7 @@ $('#btnGuide').onclick = () => isPaged() ? setPage('guide') : selectDeskTab('gui
 $('#btnTutor').onclick = () => isPaged() ? setPage('tutor') : selectDeskTab('tutor', true);
 $('#btnPult').onclick = () => isPaged() ? setPage('pult') : setDeskOpen('pult');
 function closeHelp() {
-  winClose($('#helpModal'));
+  if (typeof winClose === 'function') winClose($('#helpModal')); else $('#helpModal').classList.remove('open');
   $('#btnHelp').focus();
 }
 $('#btnHelp').onclick = () => { winOpen($('#helpModal')); $('#btnStart').focus(); };
@@ -6680,10 +6681,6 @@ function selectDeskTab(tab, toggle) {
 }
 for (const b of document.querySelectorAll('[data-tab]')) b.onclick = () => selectDeskTab(b.dataset.tab);
 let autoMode = false, autoAcc = 0, autoPhoneAcc = 0;
-// ===== Tanár szájbarágó mód (🎓) =====
-// Automata módban minden gépi lépéshez rövid magyarázatot ad: mit nyom meg, mit csinál a berendezés, és miért most.
-// Más szálak horgonya: ha van látható #autoCursor elem (automata egérkurzor), a buborék mellé ugrik;
-// vagy window.teachAnchor = { x, y } (képernyő-koordináta) is megadható.
 const TEACH_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 1.5 9 12 14l10.5-5z" fill="currentColor"/><path d="M6 11.6v3.9c0 1.7 2.7 3.1 6 3.1s6-1.4 6-3.1v-3.9L12 14.6z" fill="currentColor" opacity=".72"/><path d="M20.6 9.4v5.6" stroke="currentColor" stroke-width="1.4" fill="none"/><path d="M19.4 15.2h2.4l.5 3h-3.4z" fill="#d9a520"/></svg>';
 const TEACH = (() => {
   let on = false, hold = false;
@@ -6738,7 +6735,6 @@ function teachClear() {
   teachResume();
 }
 function teachActive() { return TEACH.on && autoMode; }
-// card: { tag, title, steps:[html], does, why, rule, key, minor }
 function teach(card) {
   if (!teachActive() || !card || !card.title) return;
   const key = card.key || card.title, t = performance.now();
@@ -6853,13 +6849,6 @@ function teachItem(it) {
     key: `${k}:${it.title}`,
   });
 }
-function teachShuntCancel(r) {
-  if (!teachActive() || !r) return;
-  teach({ tag: 'Tolatóvágányút', title: `Tolatóvágányút feloldása: ${r.def.name || r.def.start}`,
-    does: 'A lezárt tolatóvágányút feloldódik, a benne lévő váltók újra állíthatók.',
-    why: 'Ezen a tolatóvágányúton most nincs mozgás, a lezárása feleslegesen tartaná vissza a következő vonat vágányútját.',
-    rule: TEACH_RULE.shunt, key: `shunt:${r.def.name}`, minor: true });
-}
 function teachReception(tr) {
   if (!teachActive() || !tr) return;
   const line = typeof originLine === 'function' ? originLine(tr) : tr.from, L = LINES[line] || {};
@@ -6903,7 +6892,6 @@ function teachPhone(line, call, pick) {
   else { does = 'Telefonon közli vagy nyugtázza a vonatközlekedési adatot.'; minor = true; }
   teach({ tag: `Telefon · ${L.name || line}`, title, steps: [`A forgalmi telefonba mondja: ${said}`], does, why, rule: call.stage === 'greet' ? TEACH_RULE.phone : '', key: `ph:${line}:${call.type}:${call.stage}:${no}`, minor });
 }
-// ===== /Tanár mód =====
 function setAuto(on) {
   if (on && tutor.on) stopTutor();
   autoMode = on;
@@ -7143,6 +7131,15 @@ function recordSnap() {
   snaps = snaps.filter((s, i) => i === 0 || Math.abs(s.now - now) >= SNAP_EVERY * 0.5);
   let i = snaps.length; while (i > 0 && snaps[i - 1].now > now) i--;
   snaps.splice(i, 0, snapshot());
+  thinSnaps();
+}
+function thinSnaps() {
+  const out = []; let kept = -1e9;
+  snaps.forEach((s, i) => {
+    const age = now - s.now, gap = age <= 600 ? 0 : age <= 7200 ? 60 : 300;
+    if (i === 0 || i === snaps.length - 1 || s.now - kept >= gap - 1e-6) { out.push(s); kept = s.now; }
+  });
+  snaps = out;
 }
 let seekKey = null;
 function stateKey() {
