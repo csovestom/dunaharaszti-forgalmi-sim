@@ -892,6 +892,36 @@ html:not(.fekvo) body:not(.paged) #phonePanel{max-height:none;overflow:visible;t
 :root[data-theme=dark] #top,:root[data-theme=dark] #timebar{box-shadow:inset 0 0 0 9999px rgba(6,8,16,.52)}
 #btnAuto,#btnAuto.on,#btnAuto2{animation:none!important}
 </style>
+<style id="teachCss">
+#btnTeach,#btnTeach2{display:inline-flex;align-items:center;gap:6px}
+#btnTeach svg,#btnTeach2 svg{width:19px;height:19px;flex:none;display:block}
+#btnTeach2{margin-left:6px}
+#btnTeach.on,#btnTeach2.on{background:#e7c75a;color:#1d1a0e;border-color:#8a6d1c;box-shadow:inset 0 0 0 1px #fff6}
+#teachBox{position:fixed;z-index:60;left:12px;bottom:12px;width:min(440px,calc(100vw - 24px));max-height:min(62vh,460px);overflow:auto;box-sizing:border-box;padding:10px 12px 8px;border:2px solid #9c7a2c;border-radius:12px;background:#fffaf0;color:#24200f;box-shadow:0 10px 28px #0007;font:13.5px/1.42 system-ui,-apple-system,"Segoe UI",sans-serif;text-align:left}
+#teachBox[hidden]{display:none}
+#teachBox::before{content:"";position:absolute;inset:0 auto 0 0;width:5px;border-radius:10px 0 0 10px;background:#9c7a2c}
+#teachBox .tb-head{display:flex;align-items:flex-start;gap:8px;margin:0 0 6px}
+#teachBox .tb-head svg{width:26px;height:26px;flex:none;margin-top:1px}
+#teachBox .tb-tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#7a5d1a;margin-right:6px}
+#teachBox .tb-time{font-size:11px;color:#6d6650;font-variant-numeric:tabular-nums}
+#teachBox h4{margin:1px 0 0;font-size:14.5px;line-height:1.3;color:#1d1a0e}
+#teachBox .tb-sec{margin:6px 0 0 3px}
+#teachBox .tb-lab{display:block;font-size:11.5px;font-weight:700;color:#5b4a17;margin-bottom:1px}
+#teachBox ol{margin:2px 0 0;padding-left:20px}
+#teachBox li{margin:1px 0}
+#teachBox .tb-rule{margin:7px 0 0 3px;padding:5px 8px;border-radius:7px;background:#f1e7c9;color:#3c3418;font-size:12.5px}
+#teachBox .tb-foot{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
+#teachBox .tb-foot button{min-height:28px;padding:2px 10px;border:1px solid #9c7a2c;border-radius:7px;background:#fff;color:#3c3418;font:inherit;font-size:12.5px;cursor:pointer}
+#teachBox .tb-foot button:hover{background:#f6edd2}
+#teachBox .tb-foot button:disabled{opacity:.45;cursor:default}
+#teachBox .tb-foot label{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:#4d4426;cursor:pointer;margin-right:auto}
+#teachBox .tb-count{font-size:11.5px;color:#6d6650;font-variant-numeric:tabular-nums}
+#teachBox .tb-bar{height:3px;margin-top:6px;border-radius:2px;background:#eadfbd;overflow:hidden}
+#teachBox .tb-bar i{display:block;height:100%;width:100%;background:#9c7a2c;transform-origin:left;transform:scaleX(0)}
+#teachBox .tb-close{margin-left:auto;border:0;background:none;color:#6d6650;font-size:18px;line-height:1;cursor:pointer;padding:0 2px}
+@media (max-width:600px){#teachBox{font-size:12.5px;max-height:52vh;padding:8px 10px 6px}#teachBox .tb-rule{display:none}#teachBox .tb-head svg{width:20px;height:20px}#teachBox .tb-foot{flex-wrap:nowrap}#teachBox .tb-foot label{font-size:11px}}
+@media (prefers-reduced-motion:reduce){#teachBox .tb-bar i{transition:none!important}}
+</style>
 </head>
 <body data-page="">
 <header id="top">
@@ -915,6 +945,7 @@ html:not(.fekvo) body:not(.paged) #phonePanel{max-height:none;overflow:visible;t
       <span>Telefon</span><span id="phoneIndicator" class="phone-trigger-dot" aria-hidden="true" hidden></span>
     </button>
     <button id="btnAuto" aria-pressed="false" title="Automata mód: a játék elvégzi a forgalmi szolgálatot (A)">Automata</button>
+    <button type="button" id="btnTeach" aria-pressed="false" title="Tanár szájbarágó mód: automata módban minden gombnyomást elmagyaráz (mit csinál és miért)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 1.5 9 12 14l10.5-5z" fill="currentColor"/><path d="M6 11.6v3.9c0 1.7 2.7 3.1 6 3.1s6-1.4 6-3.1v-3.9L12 14.6z" fill="currentColor" opacity=".72"/><path d="M20.6 9.4v5.6" stroke="currentColor" stroke-width="1.4" fill="none"/><path d="M19.4 15.2h2.4l.5 3h-3.4z" fill="#d9a520"/></svg><span>Tanár</span></button>
     <button id="btnTheme" aria-pressed="false" title="Világos/sötét mód: Napszak (a szimulált idő szerint) → Sötét → Világos (D)">Napszak: nap</button>
     <button id="btnHelp" aria-haspopup="dialog">Útmutató</button>
     <button type="button" id="btnFull" aria-pressed="false" title="Teljes képernyő">Teljes képernyő</button>
@@ -1020,6 +1051,7 @@ html:not(.fekvo) body:not(.paged) #phonePanel{max-height:none;overflow:visible;t
       <div class="auto-box">
         <p><b>Automata mód:</b> a játék kezeli a fogadást, a vágányutakat, a jelzőket, a telefont és a menesztést.</p>
         <button type="button" id="btnAuto2" aria-pressed="false">Bekapcsolás</button>
+        <button type="button" id="btnTeach2" class="teach2" aria-pressed="false" title="Tanár szájbarágó mód: automata módban minden gombnyomást elmagyaráz"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 1.5 9 12 14l10.5-5z" fill="currentColor"/><path d="M6 11.6v3.9c0 1.7 2.7 3.1 6 3.1s6-1.4 6-3.1v-3.9L12 14.6z" fill="currentColor" opacity=".72"/><path d="M20.6 9.4v5.6" stroke="currentColor" stroke-width="1.4" fill="none"/><path d="M19.4 15.2h2.4l.5 3h-3.4z" fill="#d9a520"/></svg><span>Tanár mód</span></button>
       </div>
       <div class="guide-bar">
         <label><input type="checkbox" id="guideHL" checked> Kiemelés a pulton és a térképen</label>
@@ -2524,7 +2556,7 @@ function moveTrain(tr, dt) {
   if (dispatchReady(tr)) {
     if (autoMode && tr.departurePermission == null && !dispatchSignalProblem(tr) && !departureCallPending(tr) &&
         canOfferPhoneTrain(destinationLine(tr), tr)) tr.departurePermission = true;
-    if (autoMode || (tutor.on && !tutor.phone) || tr.dispatchOrder != null) issueDispatch(tr);
+    if (autoMode || (tutor.on && !tutor.phone) || tr.dispatchOrder != null) { if (issueDispatch(tr) && autoMode) teachDispatch(tr); }
   }
   const permittedSpeed = allowedSpeed(tr);
   const vA = tr.awaitDispatch && tr.dispatchAt == null ? 0 : permittedSpeed;
@@ -6646,9 +6678,233 @@ function selectDeskTab(tab, toggle) {
 }
 for (const b of document.querySelectorAll('[data-tab]')) b.onclick = () => selectDeskTab(b.dataset.tab);
 let autoMode = false, autoAcc = 0, autoPhoneAcc = 0;
+// ===== Tanár szájbarágó mód (🎓) =====
+// Automata módban minden gépi lépéshez rövid magyarázatot ad: mit nyom meg, mit csinál a berendezés, és miért most.
+// Más szálak horgonya: ha van látható #autoCursor elem (automata egérkurzor), a buborék mellé ugrik;
+// vagy window.teachAnchor = { x, y } (képernyő-koordináta) is megadható.
+const TEACH_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 1.5 9 12 14l10.5-5z" fill="currentColor"/><path d="M6 11.6v3.9c0 1.7 2.7 3.1 6 3.1s6-1.4 6-3.1v-3.9L12 14.6z" fill="currentColor" opacity=".72"/><path d="M20.6 9.4v5.6" stroke="currentColor" stroke-width="1.4" fill="none"/><path d="M19.4 15.2h2.4l.5 3h-3.4z" fill="#d9a520"/></svg>';
+const TEACH = (() => {
+  let on = false, hold = false;
+  try { on = localStorage.getItem('teach-on') === '1'; hold = localStorage.getItem('teach-hold') === '1'; } catch {}
+  return { on, hold, queue: [], hist: [], idx: -1, timer: 0, seen: {}, pausedFrom: 0 };
+})();
+const TEACH_RULE = {
+  route: 'Szabály: vonatot csak beállított, lezárt vágányúton és szabad jelzéssel szabad fogadni vagy indítani. A biztosítóberendezés csak akkor ad szabad jelzést, ha a vágányút szakaszai szabadok, a váltók végállásban vannak és lezárultak, és nincs ellenséges vágányút.',
+  reception: 'Szabály: a szomszéd állomás csak a fogadó állomás engedélyével indíthat vonatot az állomásközbe. Engedélyt csak akkor szabad adni, ha az állomásköz szabad, nincs ellenirányú menet, és a vonat fogadására lesz szabad vágány.',
+  dispatch: 'Szabály: a vonat csak akkor indulhat, ha a kijárati vágányút lezárt, a kijárati jelző szabadra állt, a szomszéd állomás engedélye megvan, és a forgalmi szolgálattevő elindította (menesztette).',
+  phone: 'Szabály: a forgalmi távbeszélőn minden közlést az állomás és a szolgálattevő nevének bemondásával kezdünk, és minden közlést vissza kell igazolni, hogy ne legyen félreértés.',
+  shunt: 'Szabály: a lezárt, de nem használt tolatóvágányút akadályozza a többi mozgást, ezért a tolatás befejezése után fel kell oldani.',
+};
+function teachBoxEl() {
+  let box = document.getElementById('teachBox');
+  if (box) return box;
+  box = document.createElement('section');
+  box.id = 'teachBox'; box.hidden = true;
+  box.setAttribute('role', 'status'); box.setAttribute('aria-live', 'polite'); box.setAttribute('aria-label', 'Tanár szájbarágó mód magyarázata');
+  box.innerHTML = `<div class="tb-head">${TEACH_ICON}<div style="flex:1"><span class="tb-tag"></span><span class="tb-time"></span><h4></h4></div><button type="button" class="tb-close" title="Magyarázatok elrejtése (a Tanár mód kikapcsolása)" aria-label="Tanár mód kikapcsolása">×</button></div>
+    <div class="tb-body"></div>
+    <div class="tb-bar"><i></i></div>
+    <div class="tb-foot"><label title="Amíg a magyarázat látszik, a játék megáll"><input type="checkbox" class="tb-hold"> Megáll, amíg olvasom</label>
+      <span class="tb-count"></span><button type="button" class="tb-prev" title="Előző magyarázat">◀</button><button type="button" class="tb-next" title="Tovább">Tovább ▸</button></div>`;
+  document.body.appendChild(box);
+  box.querySelector('.tb-close').onclick = () => setTeach(false);
+  box.querySelector('.tb-next').onclick = () => teachNext(true);
+  box.querySelector('.tb-prev').onclick = () => teachPrev();
+  const hb = box.querySelector('.tb-hold');
+  hb.checked = TEACH.hold;
+  hb.onchange = () => {
+    TEACH.hold = hb.checked;
+    try { localStorage.setItem('teach-hold', TEACH.hold ? '1' : '0'); } catch {}
+    if (TEACH.hold && !box.hidden) teachPause(); else teachResume();
+  };
+  addEventListener('resize', teachPlace);
+  return box;
+}
+function setTeach(on) {
+  TEACH.on = on;
+  try { localStorage.setItem('teach-on', on ? '1' : '0'); } catch {}
+  for (const b of [document.getElementById('btnTeach'), document.getElementById('btnTeach2')]) if (b) { b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }
+  if (!on) { teachClear(); msg('Tanár mód kikapcsolva.', 'info'); return; }
+  msg(autoMode ? 'Tanár mód bekapcsolva – minden automata lépést elmagyarázok.' : 'Tanár mód bekapcsolva – kapcsold be az Automata módot (A), és minden lépést elmagyarázok.', 'info');
+}
+function teachAuto(on) { if (!on) teachClear(); }
+function teachClear() {
+  clearTimeout(TEACH.timer);
+  TEACH.queue.length = 0; TEACH.idx = TEACH.hist.length;
+  const box = document.getElementById('teachBox');
+  if (box) box.hidden = true;
+  teachResume();
+}
+function teachActive() { return TEACH.on && autoMode; }
+// card: { tag, title, steps:[html], does, why, rule, key, minor }
+function teach(card) {
+  if (!teachActive() || !card || !card.title) return;
+  const key = card.key || card.title, t = performance.now();
+  if (TEACH.seen[key] && t - TEACH.seen[key] < 25000) return;
+  TEACH.seen[key] = t;
+  card.at = now;
+  TEACH.queue.push(card);
+  while (TEACH.queue.length > 5) {
+    const i = TEACH.queue.findIndex(c => c.minor);
+    TEACH.queue.splice(i >= 0 ? i : 0, 1);
+  }
+  const box = teachBoxEl();
+  if (box.hidden) teachNext(false);
+  else teachCount();
+}
+function teachDur(c) {
+  const len = [c.title, c.does, c.why, ...(c.steps || [])].join(' ').replace(/<[^>]+>/g, '').length;
+  const busy = 1 + TEACH.queue.length * 0.2;
+  return Math.max(c.minor ? 3000 : 4500, Math.min(16000, 2200 + len * 38) / busy);
+}
+function teachNext(manual) {
+  clearTimeout(TEACH.timer);
+  if (TEACH.idx < TEACH.hist.length - 1) { TEACH.idx++; teachShow(TEACH.hist[TEACH.idx], manual); return; }
+  const c = TEACH.queue.shift();
+  if (!c) { const box = document.getElementById('teachBox'); if (box) box.hidden = true; teachResume(); return; }
+  TEACH.hist.push(c);
+  if (TEACH.hist.length > 40) TEACH.hist.shift();
+  TEACH.idx = TEACH.hist.length - 1;
+  teachShow(c, manual);
+}
+function teachPrev() {
+  if (TEACH.idx <= 0) return;
+  clearTimeout(TEACH.timer);
+  TEACH.idx--;
+  teachShow(TEACH.hist[TEACH.idx], true);
+}
+function teachShow(c, manual) {
+  const box = teachBoxEl();
+  box.querySelector('.tb-tag').textContent = c.tag || 'Lépés';
+  box.querySelector('.tb-time').textContent = typeof fmt === 'function' && c.at != null ? fmt(c.at) : '';
+  box.querySelector('h4').innerHTML = c.title;
+  const steps = (c.steps || []).filter(Boolean);
+  box.querySelector('.tb-body').innerHTML =
+    (steps.length ? `<div class="tb-sec"><span class="tb-lab">Mit kezel ${c.actor || 'a forgalmista'}</span>${steps.length > 1 ? `<ol>${steps.map(s => `<li>${s}</li>`).join('')}</ol>` : steps[0]}</div>` : '') +
+    (c.does ? `<div class="tb-sec"><span class="tb-lab">Mit csinál ez</span>${c.does}</div>` : '') +
+    (c.why ? `<div class="tb-sec"><span class="tb-lab">Miért most</span>${c.why}</div>` : '') +
+    (c.rule ? `<div class="tb-rule">${c.rule}</div>` : '');
+  box.hidden = false;
+  teachCount();
+  teachPlace();
+  const bar = box.querySelector('.tb-bar i'), viewingOld = TEACH.idx < TEACH.hist.length - 1;
+  const dur = teachDur(c) * (manual ? 1.5 : 1);
+  bar.style.transition = 'none'; bar.style.transform = 'scaleX(0)';
+  if (!viewingOld) {
+    void bar.offsetWidth;
+    bar.style.transition = `transform ${dur}ms linear`; bar.style.transform = 'scaleX(1)';
+    TEACH.timer = setTimeout(() => teachNext(false), dur);
+  }
+  if (TEACH.hold) teachPause();
+}
+function teachCount() {
+  const box = document.getElementById('teachBox');
+  if (!box) return;
+  const ahead = TEACH.queue.length + Math.max(0, TEACH.hist.length - 1 - TEACH.idx);
+  box.querySelector('.tb-count').textContent = ahead ? `még ${ahead} a sorban` : '';
+  box.querySelector('.tb-prev').disabled = TEACH.idx <= 0;
+  box.querySelector('.tb-next').textContent = ahead ? 'Tovább ▸' : 'Rendben';
+}
+function teachPlace() {
+  const box = document.getElementById('teachBox');
+  if (!box || box.hidden) return;
+  const w = box.offsetWidth, h = box.offsetHeight, pad = 12;
+  let x = null, y = null;
+  const cur = document.getElementById('autoCursor');
+  const cr = cur && cur.offsetParent !== null ? cur.getBoundingClientRect() : null;
+  const a = cr && cr.width ? { x: cr.right, y: cr.bottom } : window.teachAnchor;
+  if (a && Number.isFinite(a.x) && Number.isFinite(a.y)) {
+    x = a.x + 18; y = a.y + 14;
+    if (x + w > innerWidth - pad) x = a.x - w - 18;
+    if (y + h > innerHeight - pad) y = a.y - h - 14;
+  } else {
+    const mw = document.getElementById('mapWrap'), r = mw && mw.getBoundingClientRect();
+    const ok = r && r.width > 120 && r.height > 120;
+    x = ok ? r.left + pad : pad;
+    y = (ok ? r.bottom : innerHeight) - h - (ok ? 44 : pad);
+    if (ok && y < r.top + pad) y = r.top + pad;
+  }
+  box.style.left = Math.round(Math.max(pad, Math.min(x, innerWidth - w - pad))) + 'px';
+  box.style.top = Math.round(Math.max(pad, Math.min(y, innerHeight - h - pad))) + 'px';
+  box.style.bottom = 'auto';
+}
+function teachPause() {
+  if (!TEACH.hold || TEACH.pausedFrom || !speed) return;
+  TEACH.pausedFrom = speed;
+  setSpeed(0);
+}
+function teachResume() {
+  const s = TEACH.pausedFrom;
+  TEACH.pausedFrom = 0;
+  if (s && speed === 0) setSpeed(s);
+}
+const teachSteps = steps => (steps || []).filter(s => !/^Vagy a térképen/.test(s));
+function teachItem(it) {
+  if (!teachActive() || !it) return;
+  const k = it.plan && it.plan.kind;
+  teach({
+    tag: k === 'route' ? (it.plan.def && it.plan.def.shunt ? 'Tolatóvágányút' : 'Vágányút') : k === 'signal' ? 'Jelző' : 'Teendő',
+    title: String(it.title || '').replace(/^Sürgős: /, ''),
+    steps: teachSteps(it.steps), why: it.why,
+    rule: k === 'route' ? TEACH_RULE.route : '',
+    key: `${k}:${it.title}`,
+  });
+}
+function teachShuntCancel(r) {
+  if (!teachActive() || !r) return;
+  teach({ tag: 'Tolatóvágányút', title: `Tolatóvágányút feloldása: ${r.def.name || r.def.start}`,
+    does: 'A lezárt tolatóvágányút feloldódik, a benne lévő váltók újra állíthatók.',
+    why: 'Ezen a tolatóvágányúton most nincs mozgás, a lezárása feleslegesen tartaná vissza a következő vonat vágányútját.',
+    rule: TEACH_RULE.shunt, key: `shunt:${r.def.name}`, minor: true });
+}
+function teachReception(tr) {
+  if (!teachActive() || !tr) return;
+  const line = typeof originLine === 'function' ? originLine(tr) : tr.from, L = LINES[line] || {};
+  teach({ tag: 'Telefon · engedély', title: `Fogadási engedély: ${tr.cat || ''} ${tr.no} sz. vonat ${L.name || ''} felől`,
+    steps: [`Forgalmi telefon, ${L.name || 'szomszéd állomás'} vonala: „A ${tr.no} sz. vonat jöhet.”`],
+    does: `A szomszéd állomás ezután indíthatja a vonatot. Az állomásköz menetiránya a mi állomásunk felé áll be, így szembe nem jöhet vonat.`,
+    why: `A(z) ${tr.no} sz. vonat ${L.name ? L.name + ' felől ' : ''}a menetrend szerint hamarosan elindul felénk. Most nincs akadály: az állomásköz szabad, és van vágány a fogadására.`,
+    rule: TEACH_RULE.reception, key: `rec:${tr.no}` });
+}
+function teachDispatch(tr) {
+  if (!teachActive() || !tr) return;
+  const L = typeof destinationLine === 'function' ? LINES[destinationLine(tr)] : null;
+  teach({ tag: 'Indítás', title: `${tr.cat || ''} ${tr.no} sz. vonat indítása${L ? ' ' + L.name + ' felé' : ''}`,
+    steps: ['A forgalmi szolgálattevő elindítja (meneszti) a vonatot.'],
+    does: 'A mozdonyvezető megkapja az indítást, és a szabad kijárati jelző mellett elindulhat.',
+    why: tr.stops || tr.terminus ? 'Az utascsere befejeződött, a kijárati jelző szabad, és megvan a szomszéd állomás engedélye.' : 'A vonat áthalad: a kijárati jelző szabad, a szomszéd állomás engedélye megvan.',
+    rule: TEACH_RULE.dispatch, key: `disp:${tr.no}`, minor: !(tr.stops || tr.terminus) });
+}
+function teachPhoneMenu(line, choice) {
+  if (!teachActive() || !choice) return;
+  const L = LINES[line] || {}, lab = String(choice.label || '');
+  const no = (lab.match(/·\s*(\S+)/) || [])[1] || '';
+  let title = lab, does = '', why = '';
+  if (/^Hívás fogadása/.test(lab)) { title = `Felveszi a csengő telefont (${L.name || line})`; does = 'Kapcsolja a szomszéd állomás vonalát.'; why = `${L.name || 'A szomszéd állomás'} hív${no ? ` a(z) ${no} sz. vonat ügyében` : ''}. A forgalmi telefont azonnal fel kell venni, mert vonatközlekedésről van szó.`; }
+  else if (/^Indulási időközlés/.test(lab)) { title = `Indulási időközlés ${L.name || ''} felé`; does = 'Felhívja a szomszéd állomást, hogy közölje a vonat tényleges indulási idejét.'; why = `A(z) ${no} sz. vonat elhagyta az állomást. A fogadó állomás ebből tudja, mikorra várja, és mikor állítsa be a bejárati vágányutat.`; }
+  else if (/^Engedélykérés/.test(lab)) { title = `Engedélykérés ${L.name || ''} állomástól`; does = 'Felhívja a szomszéd állomást, és engedélyt kér a vonat indítására.'; why = `A(z) ${no} sz. vonatot csak a fogadó állomás engedélyével szabad az állomásközbe indítani.`; }
+  teach({ tag: 'Telefon', title, does, why, rule: TEACH_RULE.phone, key: `pm:${line}:${lab}`, minor: true });
+}
+function teachPhone(line, call, pick) {
+  if (!teachActive() || !call || !pick) return;
+  const L = LINES[line] || {}, words = String(pick.label || ''), no = call.train ? call.train.no : '';
+  const said = `„${words}”`;
+  let title = said, does = '', why = '', minor = false;
+  if (call.stage === 'done' || /Vonal bontása/.test(words)) { title = 'Vonal bontása'; does = 'Leteszi a telefont, a vonal felszabadul.'; why = 'A közlés véget ért és vissza lett igazolva; a vonalnak szabadnak kell lennie a következő híváshoz.'; minor = true; }
+  else if (call.stage === 'greet') { does = 'Bejelentkezik: bemondja a saját állomása nevét és a nevét.'; why = `Így ${L.name || 'a szomszéd állomás'} biztosan tudja, kivel beszél. Rossz állomásnév vagy név nélkül a közlés nem érvényes.`; minor = true; }
+  else if (call.type === 'offer' && /Várjon/.test(words)) { does = 'Most nem ad fogadási engedélyt.'; why = 'A vonatot még nem lehet fogadni (az állomásköz vagy a fogadóvágány nem szabad), ezért várakoztatja.'; }
+  else if (call.type === 'offer') { does = `Megadja a fogadási engedélyt: ${L.name || 'a szomszéd állomás'} elindíthatja a(z) ${no} sz. vonatot.`; why = 'Az állomásköz szabad, nincs ellenirányú vonat, és van vágány a vonat fogadására.'; }
+  else if (call.type === 'receive' || call.stage === 'repeat') { does = 'Visszaigazolja (nyugtázza) a kapott időközlést.'; why = 'A közlés csak akkor érvényes, ha a fogadó fél visszaigazolja. A forgalmista ebből számolja, mikorra kell a bejárati vágányutat beállítani.'; minor = call.stage === 'repeat'; }
+  else if (call.type === 'report') { does = `Közli a(z) ${no} sz. vonat tényleges indulási idejét.`; why = 'A vonat kihaladt az állomásközbe. Az indulási időt haladéktalanul közölni kell a fogadó állomással.'; }
+  else if (call.type === 'request') { does = `Engedélyt kér a(z) ${no} sz. vonat indítására.`; why = 'Vonatot csak a szomszéd állomás engedélyével szabad indítani.'; }
+  else { does = 'Telefonon közli vagy nyugtázza a vonatközlekedési adatot.'; minor = true; }
+  teach({ tag: `Telefon · ${L.name || line}`, title, steps: [`A forgalmi telefonba mondja: ${said}`], does, why, rule: call.stage === 'greet' ? TEACH_RULE.phone : '', key: `ph:${line}:${call.type}:${call.stage}:${no}`, minor });
+}
+// ===== /Tanár mód =====
 function setAuto(on) {
   if (on && tutor.on) stopTutor();
   autoMode = on;
+  teachAuto(on);
   for (const b of [$('#btnAuto'), $('#btnAuto2')]) { b.setAttribute('aria-pressed', String(on)); b.classList.toggle('on', on); }
   $('#btnAuto2').textContent = on ? 'Kikapcsolás' : 'Bekapcsolás';
   if (on && !speed) setSpeed(1);
@@ -6657,9 +6913,13 @@ function setAuto(on) {
 }
 $('#btnAuto').onclick = () => setAuto(!autoMode);
 $('#btnAuto2').onclick = () => setAuto(!autoMode);
+for (const b of [$('#btnTeach'), $('#btnTeach2')]) {
+  b.onclick = () => setTeach(!TEACH.on);
+  if (TEACH.on) { b.classList.add('on'); b.setAttribute('aria-pressed', 'true'); }
+}
 function autoTick() {
-  for (const line of Object.keys(LINES)) authorizeReception(nextReception(line));
-  for (const it of guideItems()) if (it.act && it.plan && it.plan.kind !== 'phone') it.act.run();
+  for (const line of Object.keys(LINES)) { const tr = nextReception(line); if (authorizeReception(tr)) teachReception(tr); }
+  for (const it of guideItems()) if (it.act && it.plan && it.plan.kind !== 'phone') { teachItem(it); it.act.run(); }
 }
 function autoPhone() {
   for (const line of Object.keys(phoneLines)) {
@@ -6668,10 +6928,10 @@ function autoPhone() {
       if (conn.call.type === 'request' && conn.call.stage === 'answer') continue;
       const choices = callChoices(line, conn.call);
       const pick = choices.find(c => c.correct) || (choices.length === 1 ? choices[0] : null);
-      if (pick) pick.run(); else finishPhoneCall(line);
+      if (pick) { teachPhone(line, conn.call, pick); pick.run(); } else finishPhoneCall(line);
     } else {
       const menu = phoneMenu(line, false);
-      if (menu.length) menu[0].run();
+      if (menu.length) { teachPhoneMenu(line, menu[0]); menu[0].run(); }
     }
   }
   renderPhone();
