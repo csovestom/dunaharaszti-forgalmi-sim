@@ -145,14 +145,17 @@ kbd{font:700 11px var(--mono);padding:1px 5px;border-radius:3px;background:#fffa
 .split-v::after{width:2px;height:42px}
 .split.collapsed{cursor:pointer}
 #chromeBar{flex:none;height:0;position:relative;z-index:6;display:flex;justify-content:center}
-#btnChrome{position:absolute;top:0;width:52px;height:17px;min-height:0;padding:0;display:grid;place-items:center;border:1px solid #6b6a4c;border-top:0;border-radius:0 0 9px 9px;background:var(--grain),#1b241ae8;color:#e8dfb8;box-shadow:var(--shadow);cursor:pointer}
-#btnChrome svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
-#btnChrome:hover,#btnChrome:focus-visible{background:#8a6a26;color:#fff3c4;outline:none}
+#btnChrome,#btnChromeDown{position:absolute;top:0;width:52px;height:17px;min-height:0;padding:0;display:grid;place-items:center;border:1px solid #6b6a4c;border-top:0;border-radius:0 0 9px 9px;background:var(--grain),#1b241ae8;color:#e8dfb8;box-shadow:var(--shadow);cursor:pointer}
+#btnChrome svg,#btnChromeDown svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+#btnChrome:hover,#btnChrome:focus-visible,#btnChromeDown:hover,#btnChromeDown:focus-visible{background:#8a6a26;color:#fff3c4;outline:none}
 body.chrome-off:not(.paged) #top,body.chrome-off:not(.paged) #timebar{display:none}
-body.chrome-off #btnChrome svg{transform:rotate(180deg)}
+#btnChromeDown,body.chrome-off #btnChrome{display:none}
+body.chrome-mid #btnChromeDown,body.chrome-off #btnChromeDown{display:grid}
+body.chrome-mid #btnChrome{transform:translateX(29px)}
+body.chrome-mid #btnChromeDown{transform:translateX(-29px)}
 body.chrome-mid:not(.paged) #top .top-controls,body.chrome-mid:not(.paged) #timebar{display:none}
 body.paged #chromeBar{display:none}
-@media (hover:hover) and (pointer:fine){#btnChrome{opacity:0;transition:opacity .25s .4s}#btnChrome::before{content:"";position:absolute;left:-40px;right:-40px;top:0;bottom:-18px}#btnChrome:hover,#btnChrome:focus-visible,body:has(#top:hover,#timebar:hover) #btnChrome{opacity:1;transition-delay:0s}}
+@media (hover:hover) and (pointer:fine){#btnChrome,#btnChromeDown{opacity:0;transition:opacity .25s .3s}#btnChrome.near,#btnChromeDown.near,#btnChrome:focus-visible,#btnChromeDown:focus-visible{opacity:1;transition-delay:0s}}
 #mapClock{display:none;flex-basis:100%}
 body.chrome-off:not(.paged) #mapClock{display:flex}
 #mapClock #clock{box-shadow:var(--shadow),inset 0 2px 6px #000}
@@ -949,7 +952,7 @@ html:not(.fekvo) body:not(.paged) #phonePanel{max-height:none;overflow:visible;t
     <span id="tbEnd"></span>
   </div>
 </div>
-<div id="chromeBar"><button type="button" id="btnChrome" aria-controls="top timebar" aria-expanded="true" title="A gombsor és az időkezelés elrejtése (F)" aria-label="A gombsor és az időkezelés elrejtése"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"></path></svg></button></div>
+<div id="chromeBar"><button type="button" id="btnChrome" aria-controls="top timebar" aria-expanded="true" title="A gombsor és az időkezelés elrejtése (F)" aria-label="A gombsor és az időkezelés elrejtése"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"></path></svg></button><button type="button" id="btnChromeDown" aria-controls="top timebar" title="A fejléc visszahozása" aria-label="A fejléc visszahozása"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
 <div id="main">
   <div id="mapWrap">
     <canvas id="map" aria-label="Interaktív terepasztal, Soroksár – Dunaharaszti – Taksony"></canvas>
@@ -5068,7 +5071,7 @@ window.addEventListener('keydown', e => {
   else if (e.key.toLowerCase() === 'k') setCamAuto(!camAuto);
   else if (e.key.toLowerCase() === 'd') cycleTheme();
   else if (e.key.toLowerCase() === 'p') $('#btnPult').click();
-  else if (e.key.toLowerCase() === 'f') $('#btnChrome').click();
+  else if (e.key.toLowerCase() === 'f') setChrome((chromeLevel() + 1) % 3);
 });
 const phonePanel = $('#phonePanel');
 const phoneLog = $('#phoneLog');
@@ -6746,21 +6749,37 @@ function placeClock() {
   const dest = isPaged() ? $('#pager') : document.body.classList.contains('chrome-off') ? $('#mapClock') : $('.top-identity');
   if (tb.parentNode !== dest) dest.append(tb);
 }
-const CHROME_TEXT = ['A gombsor és az időkezelés elrejtése (F)', 'Teljes fejléc elrejtése (F)', 'Fejléc visszahozása (F)'];
+const CHROME_UP = ['A gombsor és az időkezelés elrejtése (F)', 'Teljes fejléc elrejtése (F)', ''];
+const CHROME_DOWN = ['', 'A gombsor és az időkezelés visszahozása', 'A fejléc visszahozása'];
 function setChrome(level, init) {
   document.body.classList.toggle('chrome-mid', level === 1);
   document.body.classList.toggle('chrome-off', level === 2);
   placeClock();
-  const b = $('#btnChrome');
-  b.setAttribute('aria-expanded', String(level < 2));
-  b.title = CHROME_TEXT[level];
-  b.setAttribute('aria-label', CHROME_TEXT[level].replace(' (F)', ''));
+  for (const [b, text] of [[$('#btnChrome'), CHROME_UP[level]], [$('#btnChromeDown'), CHROME_DOWN[level]]]) {
+    b.title = text; b.setAttribute('aria-label', text.replace(' (F)', ''));
+    b.setAttribute('aria-expanded', String(level < 2));
+  }
   delete LAYOUT.chromeOff;
   if (level) LAYOUT.chrome = level; else delete LAYOUT.chrome;
-  if (!init) { saveLayout(); resize(); }
+  if (!init) { saveLayout(); resize(); chromeNear(); }
 }
 const chromeLevel = () => document.body.classList.contains('chrome-off') ? 2 : document.body.classList.contains('chrome-mid') ? 1 : 0;
-$('#btnChrome').onclick = () => setChrome((chromeLevel() + 1) % 3);
+$('#btnChrome').onclick = () => setChrome(Math.min(2, chromeLevel() + 1));
+$('#btnChromeDown').onclick = () => setChrome(Math.max(0, chromeLevel() - 1));
+const CHROME_NEAR_PX = 55;
+let chromeMouse = null;
+function chromeNear() {
+  for (const b of [$('#btnChrome'), $('#btnChromeDown')]) {
+    const r = b.getBoundingClientRect();
+    const dx = chromeMouse && Math.max(r.left - chromeMouse[0], 0, chromeMouse[0] - r.right), dy = chromeMouse && Math.max(r.top - chromeMouse[1], 0, chromeMouse[1] - r.bottom);
+    b.classList.toggle('near', !!chromeMouse && r.width > 0 && Math.hypot(dx, dy) <= CHROME_NEAR_PX);
+  }
+}
+document.addEventListener('pointermove', e => {
+  if (e.pointerType !== 'mouse') return;
+  chromeMouse = [e.clientX, e.clientY]; chromeNear();
+}, { passive: true });
+document.documentElement.addEventListener('mouseleave', () => { chromeMouse = null; chromeNear(); });
 if (LAYOUT.chrome || LAYOUT.chromeOff) setChrome(LAYOUT.chrome === 1 ? 1 : 2, true);
 $('.phone-head').addEventListener('pointerdown', e => {
   if (e.button !== 0 || e.target.closest('button')) return;
