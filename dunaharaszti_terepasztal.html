@@ -937,9 +937,7 @@ html:not(.fekvo) body:not(.paged) #phonePanel{max-height:none;overflow:visible;t
 #teachAim .ta-hd{fill:#ffd23a;stroke:#1d1404;stroke-opacity:.6;stroke-width:1.5;stroke-linejoin:round}
 #teachAim .ta-rg{fill:#ffd23a22;stroke:#ffd23a;stroke-width:3.5;animation:ta-pulse 1.1s ease-in-out infinite}
 @keyframes ta-pulse{50%{stroke-width:6;fill:#ffd23a44}}
-#teachAim .ta-off{animation:ta-nudge 1s ease-in-out infinite}
-@keyframes ta-nudge{50%{opacity:.55}}
-@media (prefers-reduced-motion:reduce){#teachAim .ta-rg,#teachAim .ta-off{animation:none}}
+@media (prefers-reduced-motion:reduce){#teachAim .ta-rg{animation:none}}
 #teachAimLb{position:fixed;inset:0;z-index:59;pointer-events:none}
 #teachAimLb .ta-bb{position:absolute;box-sizing:border-box;padding:4px 10px 5px;border:1.5px solid #1d1404;border-radius:10px;background:#ffd23a;color:#1d1404;box-shadow:0 3px 10px #0006;font:12px/1.25 system-ui,-apple-system,"Segoe UI",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #teachAimLb .ta-bb b{display:block;font-size:12.5px;font-weight:800;overflow:hidden;text-overflow:ellipsis}
@@ -6816,7 +6814,7 @@ function teach(card) {
   if (TEACH.seen[key] && t - TEACH.seen[key] < 25000) return;
   TEACH.seen[key] = t;
   card.at = now;
-  card.pult = card.pult || []; card.map = card.map || [];
+  card.pult = card.pult || [];
   TEACH.last = card;
   queueMicrotask(() => { if (TEACH.last === card) TEACH.last = null; });
   TEACH.queue.push(card);
@@ -6890,16 +6888,7 @@ function teachAimPult(keys) {
   TAIM.flash = { keys: keys.slice(0, 3), until: performance.now() + 2800 };
   teachAimStart();
 }
-function teachItemMap(it) {
-  const p = (it && it.plan) || {}, m = [];
-  if (p.kind === 'route' && p.def) m.push('signal:' + p.def.start);
-  else if (p.kind === 'signal' && p.id) m.push('signal:' + p.id);
-  if (it && it.t) m.push('train:' + it.t.no);
-  return m;
-}
-const AIM_WHAT = { signal: 'erre a jelzőre hat a kezelés', pre: 'előre jelzi a főjelző állását', switch: 'ezt a váltót állítja', train: 'ennek a vonatnak szól' };
-const AIM_NAME = { signal: id => `${id} jelző`, pre: id => `${id} előjelző`, switch: id => `${id}. sz. váltó`, train: id => `${id} sz. vonat` };
-function teachHitPt(cv, type, id, edge) {
+function teachHitPt(cv, type, id) {
   const hits = cv && hitCache.get(cv);
   if (!hits || cv.offsetParent === null) return null;
   const h = hits.find(q => q.type === type && String(q.id) === String(id));
@@ -6907,14 +6896,7 @@ function teachHitPt(cv, type, id, edge) {
   const r = cv.getBoundingClientRect();
   if (r.width < 40 || r.height < 40) return null;
   const k = r.width / (cv.clientWidth || r.width), x = r.left + h.x * k, y = r.top + h.y * k;
-  if (x < r.left + 4 || x > r.right - 4 || y < r.top + 4 || y > r.bottom - 4) {
-    if (!edge || !Number.isFinite(x) || !Number.isFinite(y)) return null;
-    const ex = clamp(x, r.left + 26, r.right - 26), ey = clamp(y, r.top + 26, r.bottom - 26);
-    if (ex < 0 || ey < 0 || ex > innerWidth || ey > innerHeight) return null;
-    const under = document.elementFromPoint(ex, ey);
-    if (under && under !== cv && under.closest('#teachBox,#sigWrap,#phonePanel,#tt,#top,#timebar,dialog,[role=dialog]')) return null;
-    return { x: ex, y: ey, r: 0, off: Math.atan2(y - ey, x - ex) };
-  }
+  if (x < r.left + 4 || x > r.right - 4 || y < r.top + 4 || y > r.bottom - 4) return null;
   if (x < 0 || y < 0 || x > innerWidth || y > innerHeight) return null;
   const under = document.elementFromPoint(x, y);
   if (under && under !== cv && under.closest('#teachBox,#sigWrap,#phonePanel,#tt,#top,#timebar,dialog,[role=dialog]')) return null;
@@ -6928,12 +6910,6 @@ function teachAimPts(c) {
     const j = key.indexOf(':'), p = teachHitPt(pc, key.slice(0, j), key.slice(j + 1));
     if (p) out.push({ ...p, ...teachKeyText(key, i, pk, c) });
   });
-  for (const key of (c.map || []).slice(0, 3)) {
-    const j = key.indexOf(':'), type = key.slice(0, j), id = key.slice(j + 1);
-    let p = teachHitPt(canvas, type, id, true);
-    if (!p && type === 'signal') p = teachHitPt(canvas, 'pre', id, true);
-    if (p) out.push({ ...p, name: (AIM_NAME[type] || (x => x))(id) + (p.off != null ? ' – arra' : ''), what: p.off != null ? '' : (AIM_WHAT[type] || '') });
-  }
   if (c.el) {
     const e = document.querySelector(c.el), r = e && e.offsetParent !== null ? e.getBoundingClientRect() : null;
     if (r && r.width > 20 && r.height > 20 && r.bottom > 0 && r.top < innerHeight) out.push({ x: r.left + Math.min(r.width / 2, 60), y: r.top + Math.min(r.height / 2, 40), r: 22, name: 'Forgalmi telefon', what: 'itt beszél a szomszéd állomással' });
@@ -6970,7 +6946,7 @@ function teachKeyText(key, i, keys, c) {
   else if (type === 'sr') { name = `${id} sorompó`; what = 'lezárja vagy felnyitja a sorompót'; }
   else if (type === 'vGr' || type === 'vRed') {
     const [g, k] = id.split('.'), P = typeof VES_PLATE !== 'undefined' && VES_PLATE[g], grp = P ? P[0] : g;
-    if (type === 'vGr') { name = `Zöld gomb · ${grp}`; what = `1. lezárás: a váltók rögzülnek${typeof ROMAN !== 'undefined' && ROMAN[k] ? ` (${ROMAN[k]}. vágány)` : ''}`; }
+    if (type === 'vGr') { name = `Zöld gomb · ${grp}`; what = `1. lezárás: a váltók rögzülnek${typeof ROMAN !== 'undefined' && ROMAN[k] ? ` (${String(ROMAN[k]).replace(/\.$/, '')}. vágány)` : ''}`; }
     else { name = `Vörös gomb · ${grp}`; what = `2. lezárás: a ${k === 'KI' ? 'kijárati' : 'bejárati'} jelző szabadra vált`; }
   } else if (type === 'sh') {
     name = String((c && c.title) || id).replace(/^[^:]*:\s*/, '');
@@ -6988,11 +6964,6 @@ function teachAimSvg() {
   document.body.append(s, lb);
   TAIM.lb = lb;
   return TAIM.svg = s;
-}
-function teachAimEdge(b, tx, ty) {
-  const cx = b.left + b.width / 2, cy = b.top + b.height / 2, dx = tx - cx, dy = ty - cy;
-  const sx = dx ? (b.width / 2 - 6) / Math.abs(dx) : Infinity, sy = dy ? (b.height / 2 - 6) / Math.abs(dy) : Infinity, s = Math.min(sx, sy, 1);
-  return [cx + dx * s, cy + dy * s];
 }
 const teachEsc = t => String(t || '').replace(/[<>&"]/g, ch => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[ch]));
 function teachAimDraw() {
@@ -7018,33 +6989,11 @@ function teachAimDraw() {
   };
   for (const p of pts) {
     if (b && p.x > b.left - 4 && p.x < b.right + 4 && p.y > b.top - 4 && p.y < b.bottom + 4) continue;
-    if (p.off != null) {
-      const cx = Math.cos(p.off), cy = Math.sin(p.off), sx = p.x - cx * 30, sy = p.y - cy * 30, hx = p.x - cx * 2, hy = p.y - cy * 2, tx = p.x + cx * 14, ty = p.y + cy * 14;
-      const ln = `M${sx.toFixed(1)} ${sy.toFixed(1)}L${hx.toFixed(1)} ${hy.toFixed(1)}`;
-      html += `<path class="ta-sh" d="${ln}"/><path class="ta-ln" d="${ln}"/><path class="ta-hd ta-off" d="M${tx.toFixed(1)} ${ty.toFixed(1)}L${(hx - cy * 11).toFixed(1)} ${(hy + cx * 11).toFixed(1)}L${(hx + cy * 11).toFixed(1)} ${(hy - cx * 11).toFixed(1)}Z"/>`;
-      bubble({ ...p, x: sx - cx * 20, y: sy - cy * 20, r: 4 }, -cx, -cy);
-      continue;
-    }
-    let ux = 0, uy = -1;
-    if (b && !p.solo) {
-      const [x0, y0] = teachAimEdge(b, p.x, p.y), dx = p.x - x0, dy = p.y - y0, d = Math.hypot(dx, dy);
-      if (d < p.r + 14) continue;
-      ux = dx / d; uy = dy / d;
-      const ex = p.x - ux * (p.r + 3), ey = p.y - uy * (p.r + 3);
-      const bend = Math.min(70, d * 0.18), mx = (x0 + ex) / 2 - uy * bend, my = (y0 + ey) / 2 + ux * bend;
-      const tx = ex - mx, ty = ey - my, tl = Math.hypot(tx, ty) || 1, ax = tx / tl, ay = ty / tl;
-      const hx = ex - ax * 15, hy = ey - ay * 15;
-      const path = `M${x0.toFixed(1)} ${y0.toFixed(1)}Q${mx.toFixed(1)} ${my.toFixed(1)} ${hx.toFixed(1)} ${hy.toFixed(1)}`;
-      const head = `M${ex.toFixed(1)} ${ey.toFixed(1)}L${(hx - ay * 9).toFixed(1)} ${(hy + ax * 9).toFixed(1)}L${(hx + ay * 9).toFixed(1)} ${(hy - ax * 9).toFixed(1)}Z`;
-      html += `<path class="ta-sh" d="${path}"/><path class="ta-ln" d="${path}"/><path class="ta-hd" d="${head}"/>`;
-    } else {
-      const ex = p.x, ey = p.y - p.r - 3, sx = ex - 26, sy = ey - 34;
-      const path = `M${sx.toFixed(1)} ${sy.toFixed(1)}Q${(ex - 22).toFixed(1)} ${(ey - 8).toFixed(1)} ${(ex - 6).toFixed(1)} ${(ey - 9).toFixed(1)}`;
-      html += `<path class="ta-sh" d="${path}"/><path class="ta-ln" d="${path}"/><path class="ta-hd" d="M${ex.toFixed(1)} ${ey.toFixed(1)}L${(ex - 11).toFixed(1)} ${(ey - 15).toFixed(1)}L${(ex - 1).toFixed(1)} ${(ey - 3).toFixed(1)}Z"/>`;
-      ux = -0.6; uy = 1;
-    }
+    const ex = p.x - 2, ey = p.y - p.r - 2, sx = ex - 36, sy = ey - 46;
+    const path = `M${sx.toFixed(1)} ${sy.toFixed(1)}Q${(ex - 30).toFixed(1)} ${(ey - 12).toFixed(1)} ${(ex - 9).toFixed(1)} ${(ey - 11).toFixed(1)}`;
+    html += `<path class="ta-sh" d="${path}"/><path class="ta-ln" d="${path}"/><path class="ta-hd" d="M${ex.toFixed(1)} ${ey.toFixed(1)}L${(ex - 16).toFixed(1)} ${(ey - 20).toFixed(1)}L${(ex - 3).toFixed(1)} ${(ey - 22).toFixed(1)}Z"/>`;
     html += `<circle class="ta-rg" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${p.r.toFixed(1)}"/>`;
-    bubble(p, ux, uy);
+    bubble(p, -0.6, 1);
   }
   const sig = html + lab;
   if (sig !== TAIM.sig) { s.innerHTML = html; TAIM.lb.innerHTML = lab; TAIM.sig = sig; }
@@ -7094,13 +7043,13 @@ function teachItem(it) {
     title: String(it.title || '').replace(/^Sürgős: /, ''),
     steps: teachSteps(it.steps), why: it.why,
     rule: k === 'route' ? TEACH_RULE.route : '',
-    key: `${k}:${it.title}`, pult: teachItemKeys(it), map: teachItemMap(it),
+    key: `${k}:${it.title}`, pult: teachItemKeys(it),
   });
 }
 function teachReception(tr) {
   if (!teachActive() || !tr) return;
   const line = typeof originLine === 'function' ? originLine(tr) : tr.from, L = LINES[line] || {};
-  teach({ map: ['train:' + tr.no], el: '#phonePanel', tag: 'Telefon · engedély', title: `Fogadási engedély: ${tr.cat || ''} ${tr.no} sz. vonat ${L.name || ''} felől`,
+  teach({ el: '#phonePanel', tag: 'Telefon · engedély', title: `Fogadási engedély: ${tr.cat || ''} ${tr.no} sz. vonat ${L.name || ''} felől`,
     steps: [`Forgalmi telefon, ${L.name || 'szomszéd állomás'} vonala: „A ${tr.no} sz. vonat jöhet.”`],
     does: `A szomszéd állomás ezután indíthatja a vonatot. Az állomásköz menetiránya a mi állomásunk felé áll be, így szembe nem jöhet vonat.`,
     why: `A(z) ${tr.no} sz. vonat ${L.name ? L.name + ' felől ' : ''}a menetrend szerint hamarosan elindul felénk. Most nincs akadály: az állomásköz szabad, és van vágány a fogadására.`,
@@ -7109,7 +7058,7 @@ function teachReception(tr) {
 function teachDispatch(tr) {
   if (!teachActive() || !tr) return;
   const L = typeof destinationLine === 'function' ? LINES[destinationLine(tr)] : null;
-  teach({ map: ['train:' + tr.no], tag: 'Indítás', title: `${tr.cat || ''} ${tr.no} sz. vonat indítása${L ? ' ' + L.name + ' felé' : ''}`,
+  teach({ tag: 'Indítás', title: `${tr.cat || ''} ${tr.no} sz. vonat indítása${L ? ' ' + L.name + ' felé' : ''}`,
     steps: ['A forgalmi szolgálattevő elindítja (meneszti) a vonatot.'],
     does: 'A mozdonyvezető megkapja az indítást, és a szabad kijárati jelző mellett elindulhat.',
     why: tr.stops || tr.terminus ? 'Az utascsere befejeződött, a kijárati jelző szabad, és megvan a szomszéd állomás engedélye.' : 'A vonat áthalad: a kijárati jelző szabad, a szomszéd állomás engedélye megvan.',
