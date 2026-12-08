@@ -4223,7 +4223,7 @@ function drawScene(c, cm) {
     hits.push({ type: 'switch', id, x, y, rx: Math.max(9, 12 * k), ry: Math.max(9, 12 * k) }, { type: 'switch', id, x, y: ly, rx: 10, ry: 9 });
     if (hover && hover.type === 'switch' && hover.id === id && hover.cv === c.canvas) { c.strokeStyle = '#fff'; c.lineWidth = 1; c.beginPath(); c.arc(x, y, 12 * k, 0, 7); c.stroke(); }
   }
-  for (const id in PRE) hits.push({ type: 'pre', id, ...drawSignal(c, cm, id, k) });
+  const preAt = hits.length;
   {
     const fs = Math.round(clamp(15 * k, 10, 20));
     c.font = `700 ${fs}px "Courier New", monospace`; c.textAlign = 'center'; c.textBaseline = 'middle';
@@ -4258,9 +4258,12 @@ function drawScene(c, cm) {
       c.fillStyle = late ? '#ffb347' : '#c9bd9a'; c.fillText(s, x, y + 80 * k + i * 15);
     });
   }
-  for (const id in SIGS) hits.unshift({ type: 'signal', id, ...drawSignal(c, cm, id, k) });
   const running = trains.filter(tr => tr.state === 'run');
   for (const tr of running) drawTrain(c, cm, tr, k);
+  const preHits = [];
+  for (const id in PRE) preHits.push({ type: 'pre', id, ...drawSignal(c, cm, id, k) });
+  hits.splice(preAt, 0, ...preHits);
+  for (const id in SIGS) hits.unshift({ type: 'signal', id, ...drawSignal(c, cm, id, k) });
   drawModelBridge(c, cm, true);
   drawBaleset(c, cm, k);
   for (const tr of running) drawTrainLabel(c, cm, tr, k, hits);
