@@ -1043,8 +1043,8 @@ html:not(.fekvo) body:not(.paged) #phonePanel{max-height:none;overflow:visible;t
         </dl>
       </div>
       <div class="sr-controls" role="group" aria-label="Kézi működtetés">
-        <button type="button" id="srLock" class="on">Kézi lezárás</button>
-        <button type="button" id="srUnlock">Kézi zárás feloldása</button>
+        <button type="button" id="srLock" class="on"><i class="ic-key" aria-hidden="true"></i>Kézi lezárás kulccsal</button>
+        <button type="button" id="srUnlock"><i class="ic-key" aria-hidden="true"></i>Kulcs visszafordítása</button>
       </div>
       <p class="sr-rule">A bejárati jelző a zárt végállás visszajelzése után válthat szabadra.</p>
       <p class="sr-source">MÁV 18250/2020/MAV, 1.2. pont · Ádándi példa</p>
@@ -5929,7 +5929,7 @@ function guideItems() {
   for (const id in SIGS) if (SIGS[id].hivoUntil > now) items.push({ level: 'warn', title: `Hívójelzés él a(z) ${id} jelzőn`, why: 'A berendezés ilyenkor semmit sem ellenőriz: a váltók állásáért, a vágány szabadságáért és a sorompóért a kezelő felel. Csak végszükség esetén használd.' });
   if (!KS.KS1.on || !KS.KS2.on) items.push({ level: 'warn', title: 'Kisiklasztó saru levéve', why: 'A rakodóvágányról így kocsi gurulhat az I. vágányra, ezért az I. vágányra nem állítható vágányút. Visszahelyezés: Közös áll. + KS1/KS2.' });
   if (SR.manual) items.push({ level: 'info', title: 'SR2 sorompó kézzel lezárva', why: 'Az útátjáró a közúti forgalom elől le van zárva. Felnyitás: Közös áll. + SR2.' });
-  for (const a of AS) if (a.manual) items.push({ level: 'info', title: `${(a.id === 'útátjáró' ? 'Útátjáró fénysorompója' : `${a.id} fénysorompó`)} kézzel lezárva`, why: 'Az útátjáró a közúti forgalom elől le van zárva. Felnyitás: kattints a sorompóra, majd Kézi zárás feloldása.' });
+  for (const a of AS) if (a.manual) items.push({ level: 'info', title: `${(a.id === 'útátjáró' ? 'Útátjáró fénysorompója' : `${a.id} fénysorompó`)} kulccsal lezárva`, why: 'Az útátjáró a közúti forgalom elől le van zárva, a kulcs a kezelőszekrényben van. Felnyitás: kattints a sorompóra, majd fordítsd vissza a kulcsot.' });
   const ring = ringingLine();
   if (ring && !items.some(it => it.title.startsWith('Vedd fel a telefont'))) items.push({ level: 'info', title: `Csörög a telefon – ${LINES[ring].name}`, why: 'A szomszéd állomás vonatot ajánl fel vagy indulási időt közöl.', plan: { kind: 'phone' }, act: { label: 'Felveszem', run: () => openPhone(ring) } });
   const rank = it => (it.urgent ? 0 : 10) + ({ action: 0, warn: 1, info: 2, wait: 3 })[it.level];
@@ -6008,7 +6008,7 @@ function renderSRPanel() {
   srPanel.dataset.state = SR.state;
   $('#srPosition').textContent = { open: 'Nyitott végállás', closing: 'Zárás folyamatban', closed: 'Zárt végállás', opening: 'Nyitás folyamatban' }[SR.state];
   $('#srRoadSignal').textContent = SR.state === 'open' ? 'Villogó fehér: szabad áthaladni' : 'Felváltva villogó vörös: tilos áthaladni';
-  $('#srManual').textContent = SR.manual ? 'Bekapcsolva' : 'Kikapcsolva';
+  $('#srManual').textContent = SR.manual ? 'Kulcs elfordítva, bekapcsolva' : 'Kulcs kivéve, kikapcsolva';
   $('#srRelease').textContent = held ? 'Vágányút vagy foglaltság tartja zárva' : SR.manual ? 'Kézi zárás feloldásával' : 'Önműködő';
   srLock.setAttribute('aria-disabled', String(SR.manual));
   srUnlock.setAttribute('aria-disabled', String(!SR.manual));
@@ -6079,9 +6079,9 @@ function infoData() {
   const a = AS[s.id], on = asActive(a);
   return { title: a.id === 'útátjáró' ? 'Útátjáró fénysorompója' : `${a.id} fénysorompó`, tone: on ? 'danger' : 'ok',
     state: on ? 'Tilos jelzés' : 'Szabad jelzés', pict: true,
-    mean: a.manual ? 'Kézzel lezárva: a közúton meg kell állni.' : on ? 'Vonat közeledik, a közúton meg kell állni.' : 'Vonat nem közeledik.', manual: !!a.manual,
+    mean: a.manual ? 'Kulccsal lezárva: a közúton meg kell állni.' : on ? 'Vonat közeledik, a közúton meg kell állni.' : 'Vonat nem közeledik.', manual: !!a.manual,
     aspects: XING_ASPECTS.map((x, i) => [...x, i === (on ? 0 : 1)]),
-    why: 'Önműködő: a közeledő vonat kapcsolja be, utána magától kikapcsol. Kézi lezárás után a vonattól függetlenül tilos jelzést ad, amíg a zárást fel nem oldod' + (a.p ? ', a pulton csak visszajelentő lámpája van.' : '.'), act: '' };
+    why: 'Önműködő: a közeledő vonat kapcsolja be, utána magától kikapcsol. Kulccsal kézzel is lezárható: ekkor a vonattól függetlenül tilos jelzést ad, amíg a kulcsot vissza nem fordítod' + (a.p ? ', a pulton csak visszajelentő lámpája van.' : '.'), act: '' };
 }
 const XING_ASPECTS = [
   ['Két, felváltva villogó piros fény', 'Tilos a jelzőkészüléken túlhaladni: vonat közeledik, a jelzőkészülék előtt meg kell állni.'],
@@ -6113,15 +6113,15 @@ function setXingManual(id, manual) {
   const a = AS[id];
   if (!a || !!a.manual === manual) return;
   a.manual = manual;
-  msg(`${(a.id === 'útátjáró' ? 'Útátjáró fénysorompója' : `${a.id} fénysorompó`)}: ${manual ? 'kézi lezárás bekapcsolva.' : 'kézi zárás feloldva, ismét önműködő.'}`, 'info');
+  msg(`${(a.id === 'útátjáró' ? 'Útátjáró fénysorompója' : `${a.id} fénysorompó`)}: ${manual ? 'kulccsal kézzel lezárva.' : 'kulcs visszafordítva és kivéve, ismét önműködő.'}`, 'info');
   recordSnap();
   renderInfo();
 }
 function renderXingManual(on) {
-  return `<section class="ic-controls" aria-label="Kézi működtetés">
-    <p>Kézi zárás ${on ? 'bekapcsolva' : 'kikapcsolva'}</p>
-    <button type="button" data-act="xing-lock"${on ? ' disabled' : ''}>Kézi lezárás</button>
-    <button type="button" data-act="xing-unlock"${on ? '' : ' disabled'}>Kézi zárás feloldása</button>
+  return `<section class="ic-controls" aria-label="Kulcsos kézi zárás">
+    <p>Kezelőszekrény: ${on ? 'kulcs elfordítva, kézi zárás bekapcsolva' : 'kulcs kivéve, önműködő üzem'}</p>
+    <button class="ic-emblem-btn" type="button" data-act="${on ? 'xing-unlock' : 'xing-lock'}"><i class="ic-key" aria-hidden="true"></i>${on ? 'Kulcs visszafordítása, kivétele' : 'Kulcs behelyezése, elfordítása'}</button>
+    <p class="ic-why">${on ? 'Zárt állásban a kulcs nem vehető ki: csak a kézi zárás feloldásával kapod vissza.' : 'Kézi záráshoz a kulcsot a sorompó kezelőszekrényébe kell helyezni és elfordítani.'}</p>
     </section>`;
 }
 function renderDepartureControls(d) {
