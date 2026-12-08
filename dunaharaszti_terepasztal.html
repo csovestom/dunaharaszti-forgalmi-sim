@@ -470,6 +470,11 @@ th{font-family:var(--mono)}
 .ic-state small{display:block;font:700 9.5px/1.2 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft)}
 .ic-state strong{font:700 18px/1.2 var(--serif);color:var(--ink-strong)}
 .ic-state canvas{width:30px;height:42px;flex:none}
+.ic-state canvas.ic-pict{width:76px;height:76px}
+.ic-aspects{margin:2px 13px 10px;padding:0;list-style:none;border-top:1px solid var(--rule)}
+.ic-aspects li{margin:0;padding:5px 7px;border-left:3px solid transparent;color:var(--ink-soft);font-size:.92em;line-height:1.35}
+.ic-aspects li b{display:block;font:700 9.5px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.ic-aspects li.on{border-left-color:#c8202a;color:var(--ink-strong);background:#0000000f}
 .ic-lamp{width:20px;height:20px;flex:none;border-radius:50%;border:3px solid #17150f;background:#8fc46b;box-shadow:inset 0 2px 2px #fff6,0 1px 0 #fff5}
 .ic-state[data-tone=danger] .ic-lamp{background:#e0402e}.ic-state[data-tone=warn] .ic-lamp{background:#f0b030;animation:ic-blink .7s steps(2) infinite}
 @keyframes ic-blink{50%{background:#5b4a1e}}
@@ -6000,7 +6005,7 @@ function renderSRPanel() {
   srPanelKey = key;
   srPanel.dataset.state = SR.state;
   $('#srPosition').textContent = { open: 'Nyitott végállás', closing: 'Zárás folyamatban', closed: 'Zárt végállás', opening: 'Nyitás folyamatban' }[SR.state];
-  $('#srRoadSignal').textContent = SR.state === 'open' ? 'Villogó fehér' : 'Felváltva villogó vörös';
+  $('#srRoadSignal').textContent = SR.state === 'open' ? 'Villogó fehér: szabad áthaladni' : 'Felváltva villogó vörös: tilos áthaladni';
   $('#srManual').textContent = SR.manual ? 'Bekapcsolva' : 'Kikapcsolva';
   $('#srRelease').textContent = held ? 'Vágányút vagy foglaltság tartja zárva' : SR.manual ? 'Kézi zárás feloldásával' : 'Önműködő';
   srLock.setAttribute('aria-disabled', String(SR.manual));
@@ -6071,9 +6076,36 @@ function infoData() {
   }
   const a = AS[s.id], on = asActive(a);
   return { title: a.id === 'útátjáró' ? 'Útátjáró fénysorompója' : `${a.id} fénysorompó`, tone: on ? 'danger' : 'ok',
-    state: on ? 'Tilos jelzés' : 'Szabad jelzés',
-    mean: on ? 'Két piros fény felváltva villog: vonat közeledik, a közúton meg kell állni.' : 'Villogó fehér fény: a sorompó működik, vonat nem közeledik.',
+    state: on ? 'Tilos jelzés' : 'Szabad jelzés', pict: true,
+    mean: on ? 'Vonat közeledik, a közúton meg kell állni.' : 'Vonat nem közeledik.',
+    aspects: XING_ASPECTS.map((x, i) => [...x, i === (on ? 0 : 1)]),
     why: 'Önműködő: a közeledő vonat kapcsolja be, utána magától kikapcsol. A szolgálattevő nem kezeli' + (a.p ? ', a pulton csak visszajelentő lámpája van.' : '.'), act: '' };
+}
+const XING_ASPECTS = [
+  ['Két, felváltva villogó piros fény', 'Tilos a jelzőkészüléken túlhaladni: vonat közeledik, a jelzőkészülék előtt meg kell állni.'],
+  ['Villogó fehér fény', 'A fénysorompó működik, vonat nem közeledik: az átjárón a vasúti átjáróra vonatkozó szabályok megtartásával szabad áthaladni.'],
+  ['Egyik fény sem világít', 'A berendezés nem működik: fokozott óvatossággal úgy kell áthaladni, mintha az átjárót nem biztosítaná fénysorompó.'],
+];
+const XING_BOOM_ASPECT = ['Lezárt, záródó vagy még nyíló sorompókar', 'Tilos az átjáróra ráhajtani, amíg a karok teljesen fel nem nyíltak.'];
+const XING_SIGN_ASPECTS = [
+  ['András-kereszt', 'Vasúti átjáró: a vonatnak minden esetben elsőbbsége van.'],
+  ['STOP tábla', 'Állj! Elsőbbségadás kötelező: meg kell állni, és csak akkor szabad áthajtani, ha vonat nem közeledik.'],
+];
+function renderAspects(list) {
+  return `<ul class="ic-aspects">${list.map(([t, m, on]) => `<li${on ? ' class="on"' : ''}><b>${t}</b>${m}</li>`).join('')}</ul>`;
+}
+function drawInfoPict(force) {
+  if (!infoSel || infoCard.hidden) return;
+  const cv = infoCard.querySelector('.ic-pict');
+  if (!cv) return;
+  const c = cv.getContext('2d'), redLeft = blink % 0.8 < 0.4, whiteLit = blink % 1.2 < 0.6;
+  const a = AS[infoSel.id];
+  if (!a) return;
+  const closed = asActive(a), key = closed ? 'r' + redLeft : 'w' + whiteLit;
+  if (!force && cv.dataset.k === key) return;
+  cv.dataset.k = key;
+  c.clearRect(0, 0, 120, 120);
+  drawCrossingSignal(c, 60, 116, 2.75, closed, redLeft, whiteLit);
 }
 function renderDepartureControls(d) {
   const expanded = Boolean(infoSel.dispatch);
@@ -6114,15 +6146,16 @@ function renderInfo() {
   const focusAction = oldFocus?.dataset.act;
   const scroll = infoCard.scrollTop;
   infoCard.innerHTML = `<header><b>${d.title}</b><button type="button" data-act="close" aria-label="Bezárás">×</button></header>
-    <div class="ic-state" data-tone="${d.tone || ''}">${d.sign ? '<canvas width="44" height="62" aria-hidden="true"></canvas>' : d.tone ? '<i class="ic-lamp"></i>' : ''}<div><small>${d.stateLabel || 'Aktuális állás'}</small><strong>${d.state}</strong></div></div>
+    <div class="ic-state" data-tone="${d.tone || ''}">${d.pict ? '<canvas class="ic-pict" width="120" height="120" aria-hidden="true"></canvas>' : d.sign ? '<canvas width="44" height="62" aria-hidden="true"></canvas>' : d.tone ? '<i class="ic-lamp"></i>' : ''}<div><small>${d.stateLabel || 'Aktuális állás'}</small><strong>${d.state}</strong></div></div>
     ${d.live ? `<div class="ic-live"><canvas class="ic-front" data-act="cab" width="216" height="200" aria-label="A mozdony szemből – kattintásra menesztés"></canvas><div class="ic-gauges"><canvas class="ic-speedo" width="228" height="148" aria-hidden="true"></canvas><div class="ic-brake"><span>FÉK</span><div class="ic-bar"><i></i></div><b>0 %</b></div></div></div>` : ''}
-    <p>${d.mean}</p>${d.why ? `<p class="ic-why">${d.why}</p>` : ''}${d.act ? `<button type="button" data-act="do">${d.act}</button>` : ''}
+    <p>${d.mean}</p>${d.why ? `<p class="ic-why">${d.why}</p>` : ''}${d.aspects ? renderAspects(d.aspects) : ''}${d.act ? `<button type="button" data-act="do">${d.act}</button>` : ''}
     ${d.departure ? renderDepartureControls(d.departure) : ''}${d.keyLock ? renderKeyControls(d.keyLock) : ''}`;
   infoCard.hidden = false;
   if (scroll) infoCard.scrollTop = scroll;
   if (focusAction) infoCard.querySelector(`[data-act="${focusAction}"]:not(:disabled)`)?.focus({ preventScroll: true });
   if (d.live) drawInfoLive(true);
-  const cv = infoCard.querySelector('.ic-state canvas');
+  drawInfoPict(true);
+  const cv = infoCard.querySelector('.ic-state canvas:not(.ic-pict)');
   if (cv) { const w = SW[infoSel.id]; drawSwitchSign(cv.getContext('2d'), 22, 38, 3, infoSel.id, w, SEC[w.sec].lock); }
 }
 const DRIVER_FIRST = ['Gábor', 'László', 'Zoltán', 'Attila', 'Tamás', 'Péter', 'István', 'Csaba', 'Norbert', 'Krisztián', 'Ferenc', 'József', 'Balázs', 'Róbert', 'Szilvia', 'Andrea'];
@@ -7749,6 +7782,7 @@ function frame(t) {
   ttBody.classList.toggle('tt-lamps-lit', t % 1100 < 550);
   ttTimer -= real;
   if (infoSel?.kind === 'train' && TRAIN[infoSel.id].state === 'run') { const c = trainCenter(TRAIN[infoSel.id]); if (c) infoSel.w = c; drawInfoLive(); }
+  drawInfoPict();
   deoverlapPopups();
   if (infoSel?.kind === 'train' && !infoCard.hidden) {
     if (infoCard.matches(':hover') || infoCard.contains(document.activeElement)) infoSel.seen = t;
