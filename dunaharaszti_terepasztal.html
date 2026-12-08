@@ -3184,10 +3184,9 @@ function drawCrossing(c, cm, x, name, closed, barrier, k, hits, id) {
       const cabinetX = centerX - normalX * cabinetOffset;
       const cabinetY = centerY - normalY * cabinetOffset;
       drawCrossingCabinet(c, cabinetX, cabinetY, scale);
-      const roadX = rx + (cabinetY - ry) * slope;
-      const closedLength = Math.abs(roadX - cabinetX) + 1.5 * scale;
+      const closedLength = cabinetOffset + 1.5 * scale;
       const openLength = Math.max(closedLength, 35 * scale);
-      const closedAngle = roadX >= cabinetX ? 0 : Math.PI;
+      const closedAngle = Math.atan2(normalY, normalX);
       const openAngle = -Math.PI / 2;
       const delta = Math.atan2(Math.sin(closedAngle - openAngle), Math.cos(closedAngle - openAngle));
       drawCrossingBoom(c, cabinetX, cabinetY - 2.3 * scale, openAngle + delta * progress,
@@ -4211,8 +4210,6 @@ function drawScene(c, cm) {
     c.save(); c.globalCompositeOperation = 'multiply'; c.fillStyle = '#8f9bcc'; c.fillRect(0, 0, cm.w, cm.h);
     c.globalCompositeOperation = 'source-over'; c.fillStyle = 'rgba(16,26,66,.16)'; c.fillRect(0, 0, cm.w, cm.h); c.restore();
   }
-  drawCrossing(c, cm, SR.x, 'SR2 sorompó', SR.state !== 'open', true, k, hits, 'SR2');
-  AS.forEach((a, i) => drawCrossing(c, cm, a.x, a.id, asActive(a), false, k, hits, i));
   for (const [id, x] of [['SR2', SR.x], ...AS.map((a, i) => [i, a.x])]) {
     const [hx, hy] = W2S(cm, x, ym(x));
     hits.push({ type: 'crossing', id, x: hx, y: hy, rx: Math.max(13, 16 * k), ry: Math.max(22, 34 * k) });
@@ -4274,6 +4271,8 @@ function drawScene(c, cm) {
   for (const id in PRE) preHits.push({ type: 'pre', id, ...drawSignal(c, cm, id, k) });
   hits.splice(preAt, 0, ...preHits);
   for (const id in SIGS) hits.unshift({ type: 'signal', id, ...drawSignal(c, cm, id, k) });
+  drawCrossing(c, cm, SR.x, 'SR2 sorompó', SR.state !== 'open', true, k, hits, 'SR2');
+  AS.forEach((a, i) => drawCrossing(c, cm, a.x, a.id, asActive(a), false, k, hits, i));
   drawModelBridge(c, cm, true);
   drawBaleset(c, cm, k);
   for (const tr of running) drawTrainLabel(c, cm, tr, k, hits);
