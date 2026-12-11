@@ -954,6 +954,62 @@ function lampStroke(c, key, pts, col, w, dash, offCol, blur, lit) {
   else if (offCol) strokePoly(c, pts, offCol, w, dash);
 }
 </script>
+<style id="alloCss">
+#abDock,.ab-x,.ab-grip,.ab-zoom{display:none}
+html.ablak body.paged #pager{display:none!important}
+html.ablak body.paged #abDock{display:flex;flex:none;gap:4px;padding:5px 5px calc(5px + env(safe-area-inset-bottom));background:var(--grain),#11160f;border-top:1px solid #000;box-shadow:inset 0 2px 4px #000c;position:relative;z-index:7}
+#abDock button{flex:1 1 0;min-width:0;height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:0;border-radius:6px;border:1px solid #000;background:var(--grain),linear-gradient(#3d3d32,#25251c 55%,#18180f);color:#cfc7a8;font:700 10.5px/1 var(--sans,Arial,sans-serif);letter-spacing:.02em;text-transform:uppercase;box-shadow:inset 0 1px 0 #ffffff26,0 2px 0 #000;touch-action:manipulation;position:relative}
+#abDock svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#abDock button[aria-pressed=true]{color:#ffd98a;background:var(--grain),linear-gradient(#1c1c15,#2d2d23);box-shadow:inset 0 2px 6px #000d}
+#abDock button[aria-pressed=true]::after{content:"";position:absolute;top:5px;right:6px;width:7px;height:7px;border-radius:50%;background:#ffc23a;box-shadow:0 0 6px #ffb020}
+#abDock button.ring{color:#ff8f6a;animation:abRing 1s steps(2) infinite}
+@keyframes abRing{50%{color:#cfc7a8}}
+
+html.ablak:not(.ab-more) body.paged #timebar{display:flex!important;position:static!important;flex-wrap:nowrap;gap:4px;padding:4px 5px;background:var(--grain),#11160f;border:0;border-bottom:1px solid #000;box-shadow:none}
+html.ablak:not(.ab-more) body.paged #timebar>#btnMenu,html.ablak:not(.ab-more) body.paged #timebar>.timebox{display:flex!important}
+html.ablak:not(.ab-more) body.paged #timebar>#btnMenu{flex:none;width:44px;height:40px;min-height:0;padding:0;justify-content:center;align-items:center}
+html.ablak:not(.ab-more) body.paged #timebar>.timebox{flex:none;margin:0}
+html.ablak:not(.ab-more) body.paged #timebar #clock{min-width:0;font-size:15px;padding:0 6px;height:40px;display:flex;align-items:center}
+html.ablak:not(.ab-more) body.paged #timebar #speedBtns{flex:1;min-width:0;display:flex;gap:2px;padding:2px}
+html.ablak:not(.ab-more) body.paged #timebar #speedBtns button{flex:1 1 0;min-width:0;height:36px;min-height:0;padding:0;font-size:13px}
+@media(max-width:379px){html.ablak:not(.ab-more) body.paged #speedBtns button[data-sp="0.5"],html.ablak:not(.ab-more) body.paged #speedBtns button[data-sp="10"]{display:none}}
+
+html.ablak:not(.ab-more) body.paged #main{display:flex!important;flex:var(--ab-main,1) 1 0;min-height:0}
+html.ablak:not(.ab-more).ab-nomain body.paged #main{display:none!important}
+html.ablak:not(.ab-more) body.paged #mapWrap{display:block!important;flex:var(--ab-wm,1) 1 0;min-height:0}
+html.ablak:not(.ab-more).ab-nomap body.paged #mapWrap{display:none!important}
+html.ablak:not(.ab-more) body.paged #bottom{flex:var(--ab-wb,1) 1 0!important;height:auto!important;min-height:0;display:flex;flex-direction:column}
+html.ablak:not(.ab-more).ab-nobottom body.paged #bottom{display:none!important}
+html.ablak:not(.ab-more) body.paged #pultWrap{flex:var(--ab-wp,1) 1 0!important;min-height:0;border-top:3px solid #0c110c}
+html.ablak:not(.ab-more) body.paged #tt{flex:var(--ab-wt,1) 1 0!important;min-height:0;display:flex;flex-direction:column;border-top:3px solid #0c110c}
+html.ablak:not(.ab-more) body.paged #tt.closed,html.ablak:not(.ab-more) body.paged #pultWrap.closed{display:none!important}
+html.ablak:not(.ab-more) body.paged #phonePanel{flex:var(--ab-wph,1) 1 0!important;min-height:0;overflow:auto;border-top:3px solid #0c110c!important}
+html.ablak:not(.ab-more) body.paged #phonePanel:not([hidden]){display:block!important}
+html.ablak:not(.ab-more) body.paged #phonePanel[hidden]{display:none!important}
+html.ablak:not(.ab-more) body.paged #splitDesk,html.ablak:not(.ab-more) body.paged #splitPult{display:none!important}
+
+html.ablak:not(.ab-more) body.paged #pultWrap .desk-head,html.ablak:not(.ab-more) body.paged #tt .desk-tabs,html.ablak:not(.ab-more) body.paged #phonePanel .phone-head{display:flex!important;align-items:center;gap:6px;height:46px!important;min-height:0;padding:0 4px;flex:none;overflow:hidden}
+html.ablak:not(.ab-more) body.paged #pultWrap .desk-head{justify-content:flex-start;font-size:11px;letter-spacing:.06em}
+html.ablak:not(.ab-more) body.paged #pultWrap .desk-head .ab-title{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+html.ablak:not(.ab-more) body.paged #pultWrap .desk-head>#pultHint{display:none}
+html.ablak:not(.ab-more) body.paged #tt .desk-tabs{gap:3px;overflow-x:auto;scrollbar-width:none}
+html.ablak:not(.ab-more) body.paged #tt .desk-tabs [role=tab]{flex:none;height:38px;min-height:0;padding:0 10px;font-size:12px}
+html.ablak:not(.ab-more) body.paged #tt .desk-tabs #paperDark,html.ablak:not(.ab-more) body.paged #tt .desk-tabs #shiftLabel{display:none}
+html.ablak:not(.ab-more) body.paged #tt .desk-tabs .ab-x{margin-left:auto}
+html.ablak:not(.ab-more) body.paged #phonePanel .phone-head{position:sticky;top:0;z-index:2;background:var(--grain),#222d1e}
+html.ablak:not(.ab-more) body.paged #phonePanel .phone-emblem{display:none}
+html.ablak:not(.ab-more) body.paged #phoneClose{width:42px;height:38px;min-height:0;font-size:22px;flex:none}
+html.ablak:not(.ab-more) body.paged .ab-grip,html.ablak:not(.ab-more) body.paged .ab-x,html.ablak:not(.ab-more) body.paged .ab-zoom{display:grid}
+.ab-grip{place-items:center;flex:none;width:42px;height:38px;border-radius:5px;border:1px solid #000;background:repeating-linear-gradient(#0000 0 4px,#ffffff2a 4px 6px) center/22px 16px no-repeat,linear-gradient(#34342a,#1d1d15);touch-action:none;cursor:ns-resize}
+.ab-grip.first{visibility:hidden;width:0;border:0;margin:0}
+.ab-x,.ab-zoom{place-items:center;flex:none;width:42px;height:38px;min-height:0;padding:0;border-radius:5px;border:1px solid #000;background:linear-gradient(#3d3d32,#25251c 55%,#18180f);color:#e3dcc3;font:700 20px/1 var(--sans,Arial,sans-serif);box-shadow:inset 0 1px 0 #ffffff26,0 1px 0 #000;touch-action:manipulation}
+html.ablak:not(.ab-more) body.paged #mapWrap .map-tools{top:6px;left:6px}
+#abHint{position:absolute;left:50%;top:50%;translate:-50% -50%;z-index:20;width:min(330px,calc(100% - 30px));padding:14px 16px;border:1px solid #6b6a4c;border-radius:8px;background:#11160ff2;color:#f0e8c8;font:600 14px/1.45 var(--sans,Arial,sans-serif);box-shadow:0 6px 20px #000c}
+#abHint b{color:#ffd98a}
+#abHint button{display:block;width:100%;height:44px;margin-top:10px;border-radius:6px;border:1px solid #000;background:linear-gradient(#5a5230,#3a3420);color:#ffe9a8;font:700 14px/1 var(--sans,Arial,sans-serif)}
+html.ablak.ab-more body.paged #timebar>#btnMenu{display:none!important}
+html.ablak.ab-more body.paged #timebar>.timebox{display:flex!important}
+</style>
 </head>
 <body data-page="">
 <header id="top">
@@ -9060,6 +9116,247 @@ LAMPF.wrapPult();
   window.addEventListener('resize', fit);
   setInterval(fit, 400);
   fit();
+})();
+</script>
+<script id="alloJs">
+window.ALLO_CFG = {"id": "dh", "W": 1310, "H": 560, "z0": 1.0};
+(function () {
+  var C = window.ALLO_CFG || {}, root = document.documentElement, body = document.body;
+  var mq = matchMedia('(orientation: portrait) and (max-width: 860px)');
+  var mapWrap = document.getElementById('mapWrap'), bottom = document.getElementById('bottom'), pw = document.getElementById('pultWrap'), tt = document.getElementById('tt'), ph = document.getElementById('phonePanel'), cv = document.getElementById('pultCanvas'), tb = document.getElementById('timebar');
+  if (!mapWrap || !bottom || !pw || !tt || !ph || !cv || !tb) return;
+  var world = !!C.W, akf = !!C.akf, zoomable = world || akf;
+  var KEY = 'ablak_' + C.id, st = {};
+  try { st = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) {}
+  var W = Object.assign({ map: true, pult: true, tt: false, phone: false, tab: 'tt', k: 1, wm: 1.1, wp: 1, wt: 0.8, wph: 1 }, st.W || {});
+  var more = false, busy = false;
+  function save() { try { localStorage.setItem(KEY, JSON.stringify({ W: W })); } catch (e) {} }
+  function on() { return mq.matches && body.classList.contains('paged'); }
+
+  var ICON = {
+    map: '<path d="M2 8.5h20M2 15.5h20M6 6v12M12 6v12M18 6v12"/>',
+    pult: '<rect x="3" y="4.5" width="18" height="15" rx="1.5"/><circle cx="8" cy="10" r="1.7"/><circle cx="12" cy="10" r="1.7"/><circle cx="16" cy="10" r="1.7"/><path d="M7 15.5h10"/>',
+    tt: '<rect x="4" y="3.5" width="16" height="17" rx="1.5"/><path d="M7.5 8h9M7.5 12h9M7.5 16h6"/>',
+    phone: '<path d="M3.5 9.5c0-2.4 3.8-4.5 8.5-4.5s8.5 2.1 8.5 4.5l-1.3 2.3-4-.8-.4-2.2c-1.8-.5-3.8-.5-5.6 0l-.4 2.2-4 .8z"/><path d="M7 13.5h10l1.5 6h-13z"/><circle cx="12" cy="16.6" r="1.4"/>',
+    more: '<path d="M3 7h18M3 12h18M3 17h18"/><circle cx="9" cy="7" r="2.2"/><circle cx="15.5" cy="12" r="2.2"/><circle cx="7.5" cy="17" r="2.2"/>'
+  };
+  var NAME = { map: 'Terep', pult: 'Pult', tt: 'Menetrend', phone: 'Telefon', more: 'Egyéb' };
+  var dock = document.createElement('nav'); dock.id = 'abDock'; dock.setAttribute('aria-label', 'Ablakok');
+  ['map', 'pult', 'tt', 'phone', 'more'].forEach(function (k) {
+    var b = document.createElement('button'); b.type = 'button'; b.dataset.w = k;
+    b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICON[k] + '</svg><span>' + NAME[k] + '</span>';
+    b.title = k === 'more' ? 'Automata, Tanár, napszak, hang, időugrás' : NAME[k] + ' ablak be / ki';
+    dock.appendChild(b);
+  });
+  body.appendChild(dock);
+
+  function mk(tag, cls, html, title) { var e = document.createElement(tag); e.className = cls; if (html) e.innerHTML = html; if (title) { e.title = title; e.setAttribute('aria-label', title); } if (tag === 'button') e.type = 'button'; return e; }
+  var pHead = pw.querySelector('.desk-head'), tHead = tt.querySelector('.desk-tabs'), fHead = ph.querySelector('.phone-head');
+  var gP = mk('span', 'ab-grip', '', 'Húzd fel vagy le az ablak méretezéséhez'), gT = gP.cloneNode(), gF = gP.cloneNode();
+  gP.dataset.w = 'pult'; gT.dataset.w = 'tt'; gF.dataset.w = 'phone';
+  if (pHead) {
+    var title = document.createElement('span'); title.className = 'ab-title';
+    while (pHead.firstChild && pHead.firstChild.nodeType === 3) title.appendChild(pHead.firstChild);
+    pHead.insertBefore(title, pHead.firstChild); pHead.insertBefore(gP, title);
+    if (zoomable) { pHead.appendChild(mk('button', 'ab-zoom', '−', 'Pult kicsinyítése')).dataset.z = '-1'; pHead.appendChild(mk('button', 'ab-zoom', '+', 'Pult nagyítása')).dataset.z = '1'; }
+    pHead.appendChild(mk('button', 'ab-x', '×', 'Pult ablak bezárása')).dataset.w = 'pult';
+  }
+  if (tHead) { tHead.insertBefore(gT, tHead.firstChild); tHead.appendChild(mk('button', 'ab-x', '×', 'Menetrend ablak bezárása')).dataset.w = 'tt'; }
+  if (fHead) fHead.insertBefore(gF, fHead.firstChild);
+
+  var menuBtn = document.getElementById('btnMenu'), menuHome = null;
+  function placeExtras(a) {
+    var tbx = document.querySelector('.timebox');
+    if (a) {
+      if (menuBtn && menuBtn.parentNode !== tb) { if (!menuHome) menuHome = [menuBtn.parentNode, menuBtn.nextSibling]; tb.insertBefore(menuBtn, tb.firstChild); }
+      if (tbx && tbx.parentNode !== tb) tb.insertBefore(tbx, menuBtn && menuBtn.parentNode === tb ? menuBtn.nextSibling : tb.firstChild);
+    } else if (menuBtn && menuHome && menuBtn.parentNode === tb) { menuHome[0].insertBefore(menuBtn, menuHome[1] && menuHome[1].parentNode === menuHome[0] ? menuHome[1] : null); }
+  }
+  var origPlaceClock = window.placeClock;
+  if (typeof origPlaceClock === 'function') window.placeClock = function () { var r = origPlaceClock.apply(this, arguments); if (active) placeExtras(true); return r; };
+
+  function syncVars() {
+    var m = W.map, b = W.pult || W.tt;
+    root.classList.toggle('ab-nomap', !m);
+    root.classList.toggle('ab-nobottom', !b);
+    root.classList.toggle('ab-nomain', !m && !b);
+    var wb = (W.pult ? W.wp : 0) + (W.tt ? W.wt : 0);
+    var s = root.style;
+    s.setProperty('--ab-wm', W.wm.toFixed(3)); s.setProperty('--ab-wp', W.wp.toFixed(3)); s.setProperty('--ab-wt', W.wt.toFixed(3)); s.setProperty('--ab-wph', W.wph.toFixed(3));
+    s.setProperty('--ab-wb', (wb || 1).toFixed(3)); s.setProperty('--ab-main', ((m ? W.wm : 0) + wb || 1).toFixed(3));
+    var vis = ['map', 'pult', 'tt', 'phone'].filter(function (k) { return W[k]; });
+    [gP, gT, gF].forEach(function (g) { g.classList.toggle('first', vis[0] === g.dataset.w); });
+    dock.querySelectorAll('button').forEach(function (b) { var k = b.dataset.w; b.setAttribute('aria-pressed', String(k === 'more' ? more : !more && !!W[k])); });
+  }
+  var pultWas = false;
+  function apply() {
+    if (!active) return;
+    busy = true;
+    if (world && W.pult && !pultWas && !more) pcam.x = -1e9;
+    pultWas = W.pult && !more;
+    if (!W.map && !W.pult && !W.tt && !W.phone) W.map = true;
+    if (!more) {
+      page = 'ablak'; body.dataset.page = 'ablak';
+      pw.classList.toggle('closed', !W.pult);
+      tt.classList.toggle('closed', !W.tt);
+      if (W.tt && typeof showDeskTab === 'function' && deskTab !== W.tab) showDeskTab(W.tab);
+      if (W.phone && ph.hidden) { ph.hidden = false; phoneTrigger.setAttribute('aria-expanded', 'true'); try { selectPhoneLine(defaultPhoneLine()); } catch (e) {} }
+      if (!W.phone && !ph.hidden) { ph.hidden = true; phoneTrigger.setAttribute('aria-expanded', 'false'); }
+    }
+    root.classList.toggle('ab-more', more);
+    syncVars(); save();
+    try { resize(); } catch (e) {}
+    if (W.tt) try { renderGuide(); } catch (e) {}
+    busy = false;
+  }
+  var origSetPage = window.setPage;
+  window.setPage = function (p) {
+    if (!active) return origSetPage.apply(this, arguments);
+    if (p === 'more') { more = true; origSetPage('more'); apply(); return; }
+    more = false;
+    if (p === 'map') W.map = true;
+    else if (p === 'pult') W.pult = true;
+    else if (p === 'phone') W.phone = true;
+    else if (p === 'guide' || p === 'tt' || p === 'tutor' || p === 'score') { W.tt = true; W.tab = p; if (typeof showDeskTab === 'function') showDeskTab(p); }
+    apply();
+  };
+
+  dock.addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    var k = b.dataset.w;
+    if (k === 'more') { if (more) { more = false; apply(); } else window.setPage('more'); return; }
+    if (more) { more = false; W[k] = true; } else W[k] = !W[k];
+    if (k === 'phone' && W.phone) { ph.hidden = true; }
+    apply();
+    if (k === 'phone' && W.phone) try { autoWin.phone = false; } catch (er) {}
+  });
+  document.addEventListener('click', function (e) {
+    var x = e.target.closest && e.target.closest('.ab-x'); if (!x || !active) return;
+    W[x.dataset.w] = false; apply();
+  });
+  var tabs = tHead ? tHead.querySelectorAll('[data-tab]') : [];
+  tabs.forEach(function (b) { b.addEventListener('click', function () { if (active) { W.tab = b.dataset.tab; save(); } }); });
+
+  new MutationObserver(function () {
+    if (!active || busy || more) return;
+    var ch = false;
+    if (W.phone !== !ph.hidden) { W.phone = !ph.hidden; ch = true; }
+    if (W.pult !== !pw.classList.contains('closed')) { W.pult = !pw.classList.contains('closed'); ch = true; }
+    if (W.tt !== !tt.classList.contains('closed')) { W.tt = !tt.classList.contains('closed'); ch = true; }
+    if (ch) apply();
+  }).observe(ph, { attributes: true, attributeFilter: ['hidden'] });
+  new MutationObserver(function () {
+    if (!active || busy || more) return;
+    if (W.pult !== !pw.classList.contains('closed') || W.tt !== !tt.classList.contains('closed')) { W.pult = !pw.classList.contains('closed'); W.tt = !tt.classList.contains('closed'); apply(); }
+  }).observe(bottom, { attributes: true, subtree: true, attributeFilter: ['class'] });
+
+  var ORDER = ['map', 'pult', 'tt', 'phone'], EL = { map: mapWrap, pult: pw, tt: tt, phone: ph }, WK = { map: 'wm', pult: 'wp', tt: 'wt', phone: 'wph' };
+  var drag = null;
+  [gP, gT, gF].forEach(function (g) {
+    g.addEventListener('pointerdown', function (e) {
+      var k = g.dataset.w, i = ORDER.indexOf(k), prev = null;
+      for (var j = i - 1; j >= 0; j--) if (W[ORDER[j]]) { prev = ORDER[j]; break; }
+      if (!prev) return;
+      e.preventDefault(); e.stopPropagation();
+      try { g.setPointerCapture(e.pointerId); } catch (er) {}
+      var ha = EL[prev].getBoundingClientRect().height, hb = EL[k].getBoundingClientRect().height;
+      drag = { a: prev, b: k, y: e.clientY, ha: ha, hb: hb, sum: W[WK[prev]] + W[WK[k]] };
+    });
+    g.addEventListener('pointermove', function (e) {
+      if (!drag) return;
+      var tot = drag.ha + drag.hb, na = Math.max(90, Math.min(tot - 90, drag.ha + e.clientY - drag.y));
+      W[WK[drag.a]] = drag.sum * na / tot; W[WK[drag.b]] = drag.sum - W[WK[drag.a]];
+      syncVars(); try { resize(); } catch (er) {}
+    });
+    var end = function () { if (drag) { drag = null; save(); } };
+    g.addEventListener('pointerup', end); g.addEventListener('pointercancel', end);
+  });
+
+  function clampK(k) { return Math.max(0.35, Math.min(3, k)); }
+  function wantZ() {
+    var fit = Math.min(pcam.w / C.W, pcam.h / C.H);
+    return Math.max(fit, (C.z0 || 0.9) * clampK(W.k));
+  }
+  function applyZoom() {
+    var a = active && !more;
+    if (akf) window.ALLO_PK = a ? clampK(W.k) * (C.k0 || 1) : 1;
+    if (!a || !world || pw.classList.contains('closed') || !pcam.w || !pcam.h) return;
+    var z = wantZ(); if (Math.abs(pcam.z - z) > 1e-6) pcam.z = z;
+  }
+  var origResize = window.resize;
+  if (typeof origResize === 'function') window.resize = function () { var r = origResize.apply(this, arguments); applyZoom(); return r; };
+  function setK(k, cx, cy) {
+    var old = clampK(W.k); W.k = clampK(k);
+    var px = cx == null ? pcam.w / 2 : cx, py = cy == null ? pcam.h / 2 : cy;
+    if (world) { var w = S2W(pcam, px, py); pcam.z = wantZ(); pcam.x = w[0] - (px - pcam.w / 2) / pcam.z; pcam.y = w[1] - (py - pcam.h / 2) / pcam.z; }
+    else if (akf) { var r = W.k / old; pcam.x = ((pcam.x || 0) + px - 20) * r - px + 20; window.ALLO_PK = W.k * (C.k0 || 1); }
+    save();
+  }
+  if (pHead) pHead.addEventListener('click', function (e) { var b = e.target.closest('.ab-zoom'); if (b) setK(W.k * (+b.dataset.z > 0 ? 1.25 : 0.8)); });
+
+  var pts = new Map(), pinch = null, touchT = 0;
+  function cpos(e) { var r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * pcam.w / r.width, (e.clientY - r.top) * pcam.h / r.height]; }
+  function ps() { var a = Array.from(pts.values()); return { d: Math.hypot(a[0][0] - a[1][0], a[0][1] - a[1][1]), c: [(a[0][0] + a[1][0]) / 2, (a[0][1] + a[1][1]) / 2] }; }
+  cv.addEventListener('pointerdown', function (e) {
+    touchT = performance.now();
+    if (!active || !zoomable || e.pointerType !== 'touch') return;
+    pts.set(e.pointerId, cpos(e));
+    if (pts.size === 2) { var s = ps(); pinch = { d: s.d, k: clampK(W.k), c: s.c }; pts.forEach(function (_, id) { try { cv.releasePointerCapture(id); } catch (er) {} }); e.stopImmediatePropagation(); }
+  }, true);
+  cv.addEventListener('pointermove', function (e) {
+    if (!pts.has(e.pointerId)) return;
+    pts.set(e.pointerId, cpos(e)); touchT = performance.now();
+    if (!pinch) return;
+    e.stopImmediatePropagation();
+    if (pts.size < 2) return;
+    var s = ps();
+    if (world) { var w = S2W(pcam, pinch.c[0], pinch.c[1]); setK(pinch.k * s.d / Math.max(20, pinch.d), pinch.c[0], pinch.c[1]); pcam.x = w[0] - (s.c[0] - pcam.w / 2) / pcam.z; pcam.y = w[1] - (s.c[1] - pcam.h / 2) / pcam.z; }
+    else setK(pinch.k * s.d / Math.max(20, pinch.d), s.c[0], s.c[1]);
+    pinch = { d: s.d, k: clampK(W.k), c: s.c };
+  }, true);
+  function up(e) { if (!pts.has(e.pointerId)) return; pts.delete(e.pointerId); if (pinch) { e.stopImmediatePropagation(); if (!pts.size) pinch = null; } }
+  cv.addEventListener('pointerup', up, true); cv.addEventListener('pointercancel', up, true);
+
+  function follow() {
+    if (!world || pw.classList.contains('closed') || performance.now() - touchT < 2500) return;
+    var hl = typeof guideHL !== 'undefined' && guideHL && guideHL.pult;
+    if (!hl || hl.size !== 1) return;
+    var key = Array.from(hl)[0], hits = hitCache.get(cv) || [], h = null;
+    for (var i = 0; i < hits.length; i++) if (hits[i].type + ':' + hits[i].id === key) { h = hits[i]; break; }
+    if (!h) return;
+    var m = 40, dx = h.x < m ? h.x - m : h.x > pcam.w - m ? h.x - pcam.w + m : 0, dy = h.y < m ? h.y - m : h.y > pcam.h - m ? h.y - pcam.h + m : 0;
+    if (dx || dy) { pcam.x += dx / pcam.z * 0.15; pcam.y += dy / pcam.z * 0.15; }
+  }
+
+  var ring = dock.querySelector('[data-w=phone]');
+  function ringing() { try { return !ph.hidden ? false : !!(typeof ringingLine === 'function' && ringingLine() != null); } catch (e) { return false; } }
+
+  function hint() {
+    var k = 'ablak_hint'; try { if (localStorage.getItem(k)) return; localStorage.setItem(k, '1'); } catch (e) { return; }
+    var h = document.createElement('div'); h.id = 'abHint';
+    h.innerHTML = '<b>Ablakok egymás alatt.</b> Lent kapcsolod be vagy ki a Terepet, a Pultot, a Menetrendet és a Telefont, akár mindet egyszerre.<br>Az ablak fejlécén lévő csíkos fogantyút húzva méretezed. A pultot két ujjal vagy a − + gombbal nagyítod, húzással görgeted.<button type="button">Értem</button>';
+    h.querySelector('button').onclick = function () { h.remove(); };
+    body.appendChild(h);
+  }
+
+  var active = false;
+  function sync() {
+    var a = on();
+    if (a === active) return;
+    active = a;
+    root.classList.toggle('ablak', a);
+    if (!a) { more = false; pultWas = false; root.classList.remove('ab-more', 'ab-nomap', 'ab-nobottom', 'ab-nomain'); placeExtras(false); applyZoom(); return; }
+    placeExtras(true);
+    more = false;
+    apply();
+    setTimeout(hint, 900);
+  }
+  window.addEventListener('resize', function () { setTimeout(function () { sync(); if (active) applyZoom(); }, 0); });
+  if (mq.addEventListener) mq.addEventListener('change', sync);
+  new MutationObserver(sync).observe(body, { attributes: true, attributeFilter: ['class'] });
+  function frame() { if (active) { applyZoom(); follow(); ring.classList.toggle('ring', ringing()); } requestAnimationFrame(frame); }
+  sync();
+  requestAnimationFrame(frame);
 })();
 </script>
 </body></html>
