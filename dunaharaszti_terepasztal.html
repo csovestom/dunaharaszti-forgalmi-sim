@@ -3184,9 +3184,10 @@ function drawCrossing(c, cm, x, name, closed, barrier, k, hits, id) {
       const cabinetX = centerX - normalX * cabinetOffset;
       const cabinetY = centerY - normalY * cabinetOffset;
       drawCrossingCabinet(c, cabinetX, cabinetY, scale);
-      const closedLength = cabinetOffset + 1.5 * scale;
+      const roadX = centerX + slope * (cabinetY - 2.3 * scale - centerY);
+      const closedLength = clamp(Math.abs(roadX - cabinetX), cabinetOffset * 0.6, cabinetOffset * 2.5);
       const openLength = Math.max(closedLength, 35 * scale);
-      const closedAngle = Math.atan2(normalY, normalX);
+      const closedAngle = roadX < cabinetX ? Math.PI : 0;
       const openAngle = -Math.PI / 2;
       const delta = Math.atan2(Math.sin(closedAngle - openAngle), Math.cos(closedAngle - openAngle));
       drawCrossingBoom(c, cabinetX, cabinetY - 2.3 * scale, openAngle + delta * progress,
